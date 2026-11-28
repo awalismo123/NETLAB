@@ -1,33 +1,89 @@
 # NETLAB Architecture
 
-**Status:** Proposed architecture for approval
+**Status:** Refined after product review; pending final approval
 **Date:** 2026-11-28
-**Scope:** Application, data, simulation, deployment, and trust boundaries. This document describes a design; it does not apply migrations or create cloud resources.
+**Scope:** Application, education/content, simulation, data, localization, deployment, and future real-lab boundaries. This is a design document; it does not apply migrations or create cloud resources.
 
-## 1. Architectural principles
+## 1. Final architectural principles
 
-1. **Domain behavior is separate from presentation.** Networking rules live in a framework-independent TypeScript package, not in React components or route handlers.
-2. **The database is policy-protected.** Supabase Row Level Security is enabled on all application tables, including tables that appear to be readable.
-3. **The client is not trusted.** Browser validation improves UX, but server-side authorization and authoritative lab evaluation are still required.
-4. **Published content is explicit.** Draft, published, and archived content have separate visibility rules and cache behavior.
-5. **Every supported simulation behavior is observable.** The engine emits typed events and state snapshots that the UI can inspect.
-6. **The MVP is bounded.** Topology size, event count, payload size, and execution time have hard limits.
-7. **Vercel-compatible by default.** Use request/response functions and browser workers rather than a required always-on application server.
-8. **Prefer a small dependency surface.** Add a package only when its maintenance, security, and runtime cost are justified.
+1. **Teach before configuring.** A concept experience presents simple and technical explanations before experiments, labs, or troubleshooting.
+2. **Domain behavior is separate from presentation.** Networking rules live in a framework-independent TypeScript package, not in React components or route handlers.
+3. **The MVP is intentionally fixed and truthful.** The first engine supports only two PCs communicating through one Ethernet switch. A larger topology builder is a later capability.
+4. **The database is policy-protected.** Supabase Row Level Security is enabled on application tables, including tables that appear readable.
+5. **The client is not trusted.** Browser validation improves UX, but server authorization and authoritative lab evaluation are required.
+6. **Content identity is separate from language.** Stable concept keys and terminology IDs connect English and future Somali translations without duplicating protocol logic.
+7. **Browser simulation is not real emulation.** A local deterministic simulation and a future GNS3/Containerlab-style integration have separate interfaces, trust models, and operational requirements.
+8. **Published content is explicit.** Draft, published, and archived content have separate visibility and cache behavior.
+9. **Every supported behavior is observable.** The engine emits typed events and state snapshots that the UI can inspect.
+10. **Vercel-compatible by default.** Use request/response functions and browser workers rather than a required always-on simulator server.
+11. **Prefer a small dependency and data surface.** Defer search, achievements, storage, Realtime, CMS, and external infrastructure until a concrete requirement justifies them.
 
-## 2. Inspection snapshot
+## 2. Revised scope decisions
+
+### MVP simulator
+
+The first working simulation has exactly:
+
+- Two PC nodes.
+- One Ethernet switch.
+- Ethernet interfaces and point-to-point links from each PC to the switch.
+- MAC addresses and Ethernet frames.
+- MAC address learning.
+- Broadcast, unknown-unicast, and known-unicast forwarding.
+- Static IPv4 configuration on the two PCs.
+- ARP request and reply.
+- ICMP ping.
+- Deterministic event stepping, inspection, reset, and execution limits.
+
+The MVP has one modeled local broadcast domain and no router. Routers, VLANs, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, wireless, and advanced protocols are future engine modules. No UI control may imply that they already work.
+
+### Educational experience
+
+A reusable concept page renders the following in order where applicable:
+
+```text
+simple explanation
+technical explanation
+real-world analogy
+visual diagram
+animated step-by-step demonstration
+interactive experiment
+practical laboratory
+troubleshooting challenge
+knowledge assessment
+```
+
+The page metadata contains prerequisites, objectives, concept key, locale, content version, and accuracy references. The lesson renderer can reuse the same engine event model for the diagram, animation, experiment, and lab without copying networking logic into the UI.
+
+### Curriculum and references
+
+NETLAB will cover beginner through advanced networking, including CCNA-level material and professional enterprise, ISP, fiber, FTTH, GPON, OLT, ONT, and telecommunications subjects. Practical Networking's CCNA index is a primary planning reference: <https://www.practicalnetworking.net/index/ccna/>.
+
+The product creates original educational writing, examples, diagrams, and assessments. Each published technical topic has a source ledger and technical review record. Where a topic is simulated, engine scenarios are part of the accuracy evidence.
+
+### Localization
+
+English (`en`) is the initial locale. The content system is locale-aware from the first implementation and can add Somali (`so`) later:
+
+- Content rows have a stable logical key and a locale-specific presentation.
+- Translations do not fork engine rules, lab checks, or assessment intent.
+- A version-controlled technical glossary provides stable terms, definitions, approved translations, and usage notes.
+- Locale-aware URLs are planned from the start, such as `/en/...` and `/so/...`.
+- A missing translation has an explicit fallback policy; it is never silently presented as if it were reviewed in the requested language.
+
+## 3. Inspection snapshot
 
 The repository and connected integrations were inspected before this proposal:
 
-- **Git repository:** `awalismo123/NETLAB`, public GitHub repository, default branch `main`, currently containing only `README.md` at the base commit. The working branch is `arena/b5ddc633-netlab`.
-- **GitHub integration:** A dedicated GitHub connector is not available in this session. Repository operations are available through the configured local `git` remote and authenticated `gh` CLI. The remote currently has the `main` branch; no application structure or CI was present.
-- **Supabase connector:** Enabled and credentials validated successfully. Read and write administration tools are available, including project inspection, SQL/migration execution, auth configuration, storage-related project health, edge functions, secrets, and project lifecycle operations.
+- **Git repository:** `awalismo123/NETLAB`, public GitHub repository, default branch `main`, initially containing only `README.md`. The working branch is `arena/b5ddc633-netlab`.
+- **GitHub integration:** A dedicated GitHub connector is not available in this session. Repository operations are available through the configured local `git` remote and authenticated `gh` CLI. No application structure or CI was present initially.
+- **Supabase connector:** Enabled and credentials validated successfully. Read and write administration tools are available, including project inspection, SQL/migration execution, auth configuration, storage-related project health, Edge Functions, secrets, and project lifecycle operations.
 - **Selected Supabase project:** `NETLAB`, reference `ynxgeqcdvtkaxygqjraw`, region `eu-west-2`, status `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002. Auth, database, REST, Storage, and Realtime health checks were healthy at inspection time.
-- **Supabase project state:** No migrations and no Edge Functions were listed. No database schema was changed and no cloud resource was created by this planning task.
+- **Supabase project state:** No migrations and no Edge Functions were listed. No database schema was changed and no cloud resource was created by the planning work.
 
-The Supabase project reference is recorded here for planning traceability only. It must be supplied through environment configuration during implementation; it must not be hard-coded into client logic.
+The project reference is recorded for planning traceability only. It must be supplied through environment configuration during implementation, not hard-coded into client logic.
 
-## 3. System context
+## 4. System context
 
 ```mermaid
 flowchart LR
@@ -37,8 +93,8 @@ flowchart LR
     Vercel[Vercel Next.js application]
     Worker[Browser Web Worker\nnetwork-engine]
     Supabase[(Supabase\nPostgres/Auth/Storage)]
-    Eval[Trusted evaluation boundary\nVercel route or Edge Function]
-    Future[Future external tools\nGNS3 / Containerlab / Wireshark]
+    Eval[Trusted evaluation boundary\nVercel route or future Edge Function]
+    Future[Future external lab adapter\nGNS3 / Containerlab / Wireshark]
 
     Visitor --> Vercel
     Student --> Vercel
@@ -48,51 +104,53 @@ flowchart LR
     Student --> Vercel
     Vercel --> Eval
     Eval <--> Supabase
-    Eval -. future adapter .-> Future
+    Eval -. future adapter only .-> Future
 ```
 
-The browser may run a bounded simulation locally for responsiveness. It may not decide that an authenticated lab passed. The trusted evaluation boundary validates the submission, loads the scenario/rubric, replays the submission with a pinned engine version, and stores the result through an authorized server path.
+The browser may run the bounded two-PC simulation locally for responsiveness. It may not decide that an authenticated lab passed. A trusted evaluation boundary validates the submission, loads the scenario and hidden rules, replays the submission with a pinned engine version, and stores a result through an authorized server path.
 
-## 4. Logical layers
+## 5. Logical layers
 
-### 4.1 Presentation layer
+### 5.1 Presentation layer
 
 - Next.js App Router server components for public content and initial data loading.
-- Client components only where interactivity is required: topology canvas, event controls, forms, filters, and auth transitions.
-- Tailwind CSS and shadcn/ui primitives for a consistent accessible design system.
-- React Flow (`@xyflow/react`) for topology visualization and editing. React Flow node/edge state is a view model, not the source of network behavior.
-- Framer Motion for restrained, optional motion. `prefers-reduced-motion` must disable nonessential animation.
+- A locale segment for content routes, initially `[locale] = en`.
+- Client components only where interactivity is required: event controls, topology canvas, inspectors, forms, and auth transitions.
+- Tailwind CSS and shadcn/ui primitives for accessible design.
+- React Flow (`@xyflow/react`) for visualizing the fixed MVP topology and future topology editing. React Flow state is a view model, not the source of network behavior.
+- Framer Motion for restrained, optional motion. `prefers-reduced-motion` must switch to a static/event-list experience.
 
-### 4.2 Application layer
+### 5.2 Education/application layer
 
-Use-case functions coordinate the domain and infrastructure without embedding protocol rules:
+Use cases coordinate content, progress, labs, and persistence without embedding protocol rules:
 
-- `getPublishedPath` / `getPublishedLesson`.
+- `getLocalizedPublishedConcept` / `getLocalizedPath`.
+- `getConceptExperience` and its ordered block contract.
 - `saveLessonProgress`.
-- `createSavedTopology` / `loadSavedTopology`.
+- `createSavedWorkspace` / `loadSavedWorkspace`.
 - `startLabAttempt` / `submitLabAttempt`.
-- `searchPublishedContent`.
-- `publishContent` (admin only).
+- `searchPublishedContent` (P1).
+- `publishLocalizedContent` (P1 admin workflow).
 
-Use cases validate input, authorize the current actor, call repositories, and translate expected failures into typed application errors. They should be callable from route handlers/server actions and testable without rendering a page.
+Use cases validate input, authorize the current actor, call repositories, and translate expected failures into typed application errors. They are testable without rendering a page.
 
-### 4.3 Domain layer
+### 5.3 Domain layer
 
-- `packages/network-engine`: device, link, packet, protocol, event, state, and evaluator logic. It must not import Next.js, React, Supabase, DOM APIs, or Vercel APIs.
-- Content schemas: typed block definitions, lab scenario schemas, and topology snapshot schemas. Runtime validation is required at all untrusted boundaries.
+- `packages/network-engine`: the two-PC/switch device model, Ethernet, MAC learning, ARP, IPv4 configuration, ICMP, event queue, state snapshots, and evaluator primitives.
+- `packages/content-schema`: lesson block schemas, locale/translation keys, glossary contracts, lab scenario schemas, topology snapshot schemas, and source-review metadata.
 - Shared domain errors and version identifiers.
 
-### 4.4 Infrastructure layer
+The engine must not import Next.js, React, Supabase, DOM APIs, Vercel APIs, timers, or uncontrolled randomness.
 
-- Supabase browser client for user-scoped browser operations only when appropriate.
+### 5.4 Infrastructure layer
+
+- Supabase browser client for intentionally user-scoped browser operations.
 - Supabase server client using request cookies for authenticated server components, route handlers, and server actions.
-- Optional server-only service-role client for narrowly scoped administrative/evaluation operations. It must be isolated in server-only modules and never bundled into client code.
-- Repositories for content, progress, attempts, topologies, achievements, and audit events.
-- Storage adapters for content assets and user files.
+- Optional server-only service-role client for narrowly scoped trusted evaluation or administration; never bundled into a client module.
+- Repositories for public content, progress, saved workspaces, lab submissions, and lab results.
+- Storage/search/achievement adapters only when the corresponding later feature is approved.
 
-## 5. Proposed repository structure
-
-A small workspace keeps the engine independently testable without splitting the product into multiple repositories:
+## 6. Proposed repository structure
 
 ```text
 NETLAB/
@@ -100,34 +158,33 @@ NETLAB/
 │   └── web/
 │       ├── app/
 │       │   ├── (marketing)/
-│       │   ├── (content)/paths/[pathSlug]/
-│       │   ├── (content)/lessons/[lessonSlug]/
-│       │   ├── labs/[labSlug]/
-│       │   ├── search/
+│       │   ├── [locale]/paths/[pathSlug]/
+│       │   ├── [locale]/lessons/[lessonSlug]/
+│       │   ├── [locale]/labs/[labSlug]/
+│       │   ├── search/                 # P1
 │       │   ├── (auth)/login/
 │       │   ├── account/
 │       │   ├── progress/
 │       │   ├── topologies/
-│       │   └── admin/
+│       │   └── admin/                  # P1
 │       ├── components/
 │       │   ├── content/
 │       │   ├── diagrams/
+│       │   ├── education/
 │       │   ├── labs/
 │       │   ├── topology/
-│       │   └── ui/                # shadcn/ui components
+│       │   └── ui/                     # shadcn/ui components
 │       ├── features/
 │       │   ├── auth/
 │       │   ├── content/
 │       │   ├── labs/
 │       │   ├── progress/
-│       │   ├── search/
 │       │   └── topologies/
 │       ├── lib/
 │       │   ├── supabase/
 │       │   ├── repositories/
 │       │   ├── authz/
 │       │   └── errors/
-│       ├── public/
 │       └── tests/
 ├── packages/
 │   ├── network-engine/
@@ -141,9 +198,17 @@ NETLAB/
 │   │   └── tests/
 │   └── content-schema/
 │       ├── src/
+│       │   ├── blocks/
+│       │   ├── localization/
+│       │   ├── terminology/
+│       │   ├── references/
+│       │   └── index.ts
 │       └── tests/
+├── content/
+│   └── seed/
+│       └── en/                         # reviewed initial content
 ├── supabase/
-│   ├── migrations/
+│   ├── migrations/                      # after approval only
 │   ├── seed/
 │   └── tests/
 ├── docs/
@@ -159,138 +224,169 @@ NETLAB/
 └── .env.example
 ```
 
-The `content-schema` package can remain small. It exists to ensure lesson blocks, lab definitions, and topology snapshots have one runtime-validated contract instead of several slightly different TypeScript interfaces.
+The `content-schema` package remains small. It exists to ensure localized blocks, terminology, lab definitions, and topology snapshots have one runtime-validated contract.
 
-## 6. Request and data flows
+## 7. Concept content flow
 
-### Public content
+1. A lesson record identifies a stable logical concept and a locale-specific presentation.
+2. The server loads the published localized lesson and ordered typed blocks.
+3. The renderer presents simple and technical explanations before interactive controls.
+4. Diagram and animation blocks consume the same typed engine events used by experiments; they do not duplicate protocol rules.
+5. The experiment uses the bounded two-PC/switch engine locally or in a worker.
+6. The lab uses the same public scenario but submits a canonical snapshot to the trusted evaluator.
+7. The assessment records learner evidence/progress, not a fabricated success flag.
+8. The next-step block links prerequisites and the next concept in the path.
 
-1. A server component requests a published path/lesson through a repository.
-2. The repository uses the server Supabase client and a query constrained by `status = 'published'`.
-3. The response is rendered and can be cached/revalidated because it contains no user-specific data.
-4. Interactive blocks hydrate as client components only after their static explanation is available.
+Every interactive block has an accessible static/text alternative.
+
+## 8. Request and data flows
+
+### Public localized content
+
+1. A server component receives a validated locale and stable slug.
+2. The repository selects a published row for that locale; if fallback is allowed, it records the fallback state in the response.
+3. Public content is cached/revalidated because it contains no user-specific data.
+4. Interactive blocks hydrate only after the static explanation is available.
 
 ### Authenticated private data
 
 1. The browser authenticates with Supabase Auth.
-2. Request cookies are passed to the Next.js server client using the approved SSR integration.
-3. The use case derives the current user from the verified session; it does not accept a user ID from the form as authority.
-4. The repository performs an RLS-protected read/write.
-5. The UI receives a typed result or a safe error, never raw database errors containing sensitive details.
+2. Request cookies are passed to the Next.js server client.
+3. The use case derives the current user from the verified session; it never trusts a submitted user ID.
+4. Repositories perform RLS-protected reads/writes.
+5. The UI receives typed results or safe errors, never raw database errors containing sensitive details.
 
-### Saving a topology
+### Saving the MVP workspace
 
-1. The client converts its React Flow view model into a canonical topology snapshot.
-2. The content-schema package validates node types, links, addresses, limits, and engine version.
-3. The server repeats validation and enforces the authenticated owner.
-4. Supabase RLS permits only the owner (or an explicitly public read) to access the row.
-5. On load, a versioned migration upgrades old snapshots before they reach the editor.
+1. The client converts the fixed React Flow view into a canonical two-PC/switch snapshot.
+2. `content-schema` validates devices, links, interface configuration, IPv4 fields, limits, and engine version.
+3. The server repeats validation and enforces ownership.
+4. RLS permits only the owner to access private work.
+5. Versioned migration functions handle future snapshot changes; unsupported versions are reported rather than silently rewritten.
 
-### Lab evaluation
+### Lab submission and result
 
-1. The server loads the public scenario and the hidden check specification through a trusted boundary.
+1. The server loads the public browser-lab definition and the hidden check specification through a trusted boundary.
 2. The submitted snapshot is parsed with strict size and shape limits.
-3. The evaluator rejects unsupported engine versions or malformed commands.
-4. The engine replays the scenario deterministically with fixed limits.
-5. The result stores score, check outcomes, engine/evaluator versions, and safe learner feedback. It does not store unbounded packet traces by default.
+3. The evaluator rejects unsupported versions or malformed commands.
+4. The engine replays the fixed two-PC/switch scenario deterministically.
+5. A private submission record is stored separately from the evaluator-owned result record.
+6. The student can read their own result, but cannot insert or alter score, pass/fail status, evaluator version, or hidden check outcomes.
 
-## 7. Authentication, authorization, and trust boundaries
+## 9. Authentication, authorization, and trust boundaries
 
 - Supabase Auth owns identity and sessions.
-- `profiles` stores application display data and a server-managed role. A client may update only explicitly allowed profile fields.
+- `profiles` stores display data and a server-managed role. A normal client may update only explicitly allowed profile fields.
 - Admin status is never inferred from a user-controlled field. Use server-managed claims or a protected role record and a carefully defined authorization function.
-- Public content policies allow only published rows to anonymous users.
-- Private data policies are owner-based using `auth.uid()`.
-- Admin writes are exposed only through server-side use cases and audited.
-- Any service-role client is placed in a module with a server-only import guard and is never imported by a client component, shared barrel, or browser bundle.
+- Anonymous users can read only published public content and public lab definitions.
+- Private progress, saved workspaces, submissions, and results are owner-scoped with `auth.uid()`.
+- Hidden lab rules are inaccessible to anonymous users and students through the public API.
+- Evaluator writes to result fields occur through a trusted server-only boundary.
+- Any service-role client is isolated behind a server-only import guard and is never imported by a client component or shared browser barrel.
 
-## 8. Simulation integration
+## 10. Real laboratory integration boundary
 
-The topology editor has three representations:
+The MVP has no GNS3, Containerlab, Packet Tracer, Wireshark, virtual machine, container network, or external network infrastructure.
 
-1. **View model:** React Flow nodes/edges, selection, layout, and transient UI state.
-2. **Canonical topology:** serializable domain snapshot accepted by the engine.
-3. **Runtime state:** device tables, queues, clocks, and events produced by the engine.
+Future real-lab integrations are adapters behind a separate interface, for example:
 
-Conversion is explicit and tested in both directions where supported. A React component may request `simulation.run()` and render returned events, but it may not implement ARP, switching, routing, or scoring logic.
+```text
+ExternalLabAdapter
+  provision(request)
+  submit(configuration)
+  getStatus(jobId)
+  collectEvidence(jobId)
+  cleanup(jobId)
+```
 
-For small demos, the engine can run in the main thread. For lab-sized work, use a Web Worker with a message protocol carrying commands, progress, typed events, and bounded errors. The worker is an optimization; it must not become a second implementation of the protocol rules.
+A future adapter must define:
 
-## 9. Content and publishing architecture
+- Whether it imports a topology, provisions a lab, executes commands, or collects a trace.
+- Where credentials and network access live; never in the public browser.
+- Asynchronous job state, timeouts, cleanup, and tenant isolation.
+- Evidence format and how it maps to a learning objective.
+- Cost, quota, abuse protection, and failure recovery.
+
+External adapters must not change the browser engine's meaning or be required for an MVP lesson to work.
+
+## 11. Content, references, and publication
 
 - Content block schemas are versioned and validated before rendering.
-- A published lesson references only public assets and public block data.
-- Hidden lab checks are stored separately from public scenario data and are never serialized into a public lesson payload.
-- Seed content should be reviewable in Git for the first release. A later admin editor may write drafts to Supabase, but publishing still performs schema and link validation.
-- Search initially uses PostgreSQL full-text search over published titles, summaries, and lesson text. An external search service is not required for MVP.
+- The first seed content is English and reviewed in Git; it is not an unreviewed CMS dump.
+- Each technical topic has a source ledger, with Practical Networking as a primary CCNA planning reference plus authoritative technical references as appropriate.
+- Explanations, diagrams, examples, and assessments are original. Reference material is used for accuracy and structure, not copied.
+- A published localized lesson references only public blocks and assets.
+- Hidden lab rules are separate from public definitions and are never serialized into a public lesson payload.
+- A later authoring workflow can write drafts to Supabase, but publication still validates locale, stable keys, links, terminology, references, and hidden-data boundaries.
+- Search is P1; it should use PostgreSQL full-text search only after the minimal content model is stable.
 
-## 10. Deployment architecture
+## 12. Deployment architecture
 
 ### Vercel
 
 - Hosts the Next.js application and request/response route handlers.
 - Uses environment variables for public Supabase URL/key and server-only credentials.
-- Does not require a long-running Node process.
-- Uses cache tags/revalidation only for published public content; authenticated responses are dynamic and private.
+- Does not require a long-running simulator process.
+- Uses cache tags/revalidation for public content only; authenticated responses remain dynamic and private.
 
 ### Supabase
 
 - Auth: identity, sessions, and recovery.
-- Postgres: content metadata, progress, attempts, topologies, and achievements.
-- Storage: approved content assets and, later, user-owned exports.
-- Realtime: not required for MVP; add only for a concrete feature such as collaborative work or live admin updates.
-- Edge Functions: optional. Use one only when a trusted evaluation or webhook workload cannot fit cleanly in a Vercel route and after its operational cost is understood.
+- Postgres: minimal public content metadata, private learner data, lab definitions/checks, submissions, and results.
+- Storage: deferred until approved content assets or user exports require it.
+- Realtime: not required for MVP.
+- Edge Functions: optional future trusted boundary; not required for the first evaluator if a Vercel route meets the limits.
 
-### Future external tools
-
-GNS3, Containerlab, Packet Tracer, and Wireshark integrations are adapters behind explicit interfaces. They must not be coupled to the browser engine or assumed to be available in the MVP. A future adapter must state whether it imports a topology, exports a trace, or executes an external lab, and how credentials/network access are isolated.
-
-## 11. Reliability, observability, and failure handling
+## 13. Reliability, observability, and failure handling
 
 Expected failures are typed and user-safe:
 
+- `UnsupportedLocale`: offer an approved fallback or locale selector.
 - `Unauthenticated`: ask the user to sign in.
-- `Forbidden`: explain that the resource is not available without revealing whether a private ID exists.
+- `Forbidden`: explain that the resource is unavailable without revealing whether a private ID exists.
 - `NotFound`: render a normal not-found state.
 - `ValidationError`: identify the field/action that can be fixed.
 - `UnsupportedVersion`: offer reset/export guidance rather than silently changing behavior.
-- `SimulationLimitExceeded`: show which bound was reached and offer reset or a smaller topology.
+- `SimulationLimitExceeded`: explain the bound and offer reset.
 - `DependencyUnavailable`: preserve local work and provide retry behavior.
+- `EvaluationUnavailable`: keep the submission state and allow a safe retry without claiming pass/fail.
 
-Log a correlation ID, route/use-case name, safe error code, latency, engine version, and evaluation ID where applicable. Do not log tokens, service keys, raw private topology payloads, or full packet traces by default.
+Log a correlation ID, operation, safe error code, latency, locale, engine version, and evaluation ID where applicable. Do not log tokens, service keys, raw private topology payloads, hidden checks, or unbounded packet traces.
 
-## 12. Performance budgets and safeguards
+## 14. Performance and safety limits
 
-Exact budgets should be measured during implementation, but the architecture must enforce:
+The architecture must enforce:
 
-- Maximum nodes, links, commands, packet payload bytes, and simulation events per run.
-- Maximum persisted JSON size for a topology, with server-side enforcement.
-- Maximum evaluation duration and a cancellation path.
-- Pagination for content lists, attempts, and saved topologies.
-- Lazy loading for topology/editor code and heavy visualization assets.
-- No unbounded `select *` on public or user-owned tables.
+- Fixed MVP topology size: two PCs, one switch, and the defined links.
+- Maximum commands, frame/packet payload bytes, ARP entries, event count, and virtual time per run.
+- Maximum persisted workspace/submission JSON size.
+- Maximum evaluator duration and a cancellation/timeout path.
+- Pagination for content and learner data lists.
+- Lazy loading for editor/visualization code.
+- No unbounded `select *` on public or private tables.
 
-The numbers are configuration, not magic constants spread across components; store them with the engine/evaluator version and test them at the boundary.
+The numbers are configuration owned by the engine/evaluator version, not magic constants scattered across UI components.
 
-## 13. Key architectural risks and mitigations
+## 15. Key risks and mitigations
 
 | Risk | Consequence | Mitigation |
 | --- | --- | --- |
-| Engine rules leak into UI code | Inconsistent or untestable behavior | Framework-independent engine package and dependency checks |
-| Client claims a lab pass | Cheating and unreliable progress | Server-authoritative replay with pinned versions |
-| Public content leaks hidden answers | Labs become trivial | Separate public scenario and private checks; payload tests |
-| RLS is added late | Existing data becomes hard to secure | Write policy tests with the first migration; deny by default |
-| Realtime is assumed too early | Free-tier usage and complexity increase | Keep MVP request/response and local state; add Realtime only for a defined need |
-| Large event traces exhaust browser/server limits | Frozen UI or failed requests | Event bounds, worker execution, summaries, pagination, trace sampling policy |
-| Content changes break saved work | Learners lose topologies/attempt reproducibility | Version snapshots and migration functions |
-| Provider quotas or pauses change | Unexpected unavailability or cost | Confirm current plan before launch; cache public data, cap writes, monitor usage, document restore procedure |
-| External tools require privileged network access | Security and deployment complexity | Treat integrations as later isolated adapters |
+| UI rules diverge from engine | Misleading education | Framework-independent engine, typed events, golden traces |
+| MVP expands into a fake general emulator | High complexity and false claims | Fixed two-PC/switch contract and explicit deferred capabilities |
+| Client claims a lab pass | Cheating and unreliable progress | Server-authoritative replay and separate result write path |
+| Public content leaks hidden answers | Labs become trivial | Separate public definition and hidden check tables; payload tests |
+| RLS is added late | Existing data becomes hard to secure | Minimal schema with RLS tests before private data use |
+| Translation forks technical behavior | Inconsistent learning | Stable concept/term IDs; localized presentation only |
+| Reference content is copied or becomes stale | Legal/accuracy risk | Original writing, source ledger, reviewer/date, and update process |
+| Large traces exhaust browser/server limits | Frozen UI or failed requests | Fixed topology, event bounds, worker execution, summaries |
+| External tools require privileged access | Security and operational cost | Future server-side adapters with isolated jobs and cleanup |
+| Provider quotas or pauses change | Unexpected unavailability/cost | Verify plan before launch; cache public data and cap writes |
 
-## 14. Architecture decisions awaiting approval
+## 16. Decisions awaiting final approval
 
-- Approve the workspace layout with `apps/web` and `packages/network-engine`.
-- Approve pnpm workspaces as the package-management convention.
-- Approve PostgreSQL full-text search for MVP instead of an external search service.
-- Approve local/Web Worker simulations plus trusted server evaluation rather than a required always-on simulator service.
-- Approve English-first, version-controlled seed content before investing in a full CMS/editor.
-- Confirm that the inspected Supabase `NETLAB` project is the intended project and that its plan/region are acceptable.
+- Confirm the exact two-PC/switch first lab fault and assessment.
+- Confirm `/en/...` locale URLs from the first implementation.
+- Confirm the version-controlled glossary/source-ledger workflow.
+- Confirm the proposed minimal MVP database and deferred tables in `DATABASE.md`.
+- Confirm the trusted evaluator placement: Vercel route first, Edge Function only if required by limits.
+- Confirm the inspected Supabase `NETLAB` project and its plan/region.
