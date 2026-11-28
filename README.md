@@ -8,11 +8,12 @@ This branch contains the approved application foundation only:
 
 - Next.js App Router with TypeScript strict mode
 - Tailwind CSS and shadcn/ui-compatible component conventions
-- React Flow foundation for the future topology workspace
+- React Flow visual foundation for the future topology workspace
 - English locale route at `/en/`
 - Responsive public application shell and landing page
+- First complete educational lesson at `/en/lessons/how-do-two-computers-communicate/`
 - Placeholder routes for courses, learning paths, and labs
-- Accessible loading and error states
+- Accessible loading, error, and interactive knowledge-check states
 
 The networking simulator, authentication, Supabase schema, course management, and real network emulation are intentionally deferred.
 

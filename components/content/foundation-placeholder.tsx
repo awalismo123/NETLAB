@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, FlaskConical, Route } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, Route } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -91,6 +91,13 @@ export function FoundationPlaceholder({
           <Link className={buttonVariants({ variant: "secondary" })} href={`/${locale}/`}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             Back to home
+          </Link>
+          <Link
+            className={buttonVariants({ variant: "primary" })}
+            href={`/${locale}/lessons/how-do-two-computers-communicate/`}
+          >
+            Read the first lesson
+            <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
           <p className="text-sm text-muted">
             This route is intentionally a foundation placeholder. No unfinished feature is presented
