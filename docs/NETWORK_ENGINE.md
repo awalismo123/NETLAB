@@ -226,6 +226,11 @@ export interface RunOptions {
   readonly maxSteps?: number;
 }
 
+export interface EventTrace {
+  readonly events: readonly SimulationEvent[];
+  readonly lastError?: EngineError;
+}
+
 export interface SimulationRun {
   readonly finalState: Readonly<RuntimeSnapshot>;
   readonly events: readonly SimulationEvent[];
@@ -238,6 +243,7 @@ export interface NetworkSimulation {
   step(): Result<SimulationEvent | null, EngineError>;
   run(options?: RunOptions): Result<SimulationRun, EngineError>;
   snapshot(): Readonly<RuntimeSnapshot>;
+  trace(): Readonly<EventTrace>;
   reset(): void;
 }
 ```

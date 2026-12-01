@@ -67,9 +67,9 @@ function HomeContent({ locale }: { locale: Locale }) {
               </Link>
               <Link
                 className={buttonVariants({ variant: "secondary", size: "lg" })}
-                href={`/${locale}/labs/`}
+                href={`/${locale}/labs/network-simulator/`}
               >
-                Preview the lab path
+                Open the simulator
               </Link>
             </div>
             <ul className="mt-9 grid gap-3 text-sm text-muted sm:grid-cols-3 lg:grid-cols-1">
@@ -176,11 +176,12 @@ function HomeContent({ locale }: { locale: Locale }) {
                   </span>
                 </div>
                 <h2 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                  The foundation is ready for its first lesson.
+                  The first deterministic experiment is ready to run.
                 </h2>
                 <p className="mt-4 text-base leading-8 text-muted">
-                  Browse the planned routes now. Content, authentication, persistence, and the
-                  network engine will be introduced only after each stage is implemented and tested.
+                  Browse the planned routes and try the live engine interface. Authentication,
+                  persistence, and hosted evaluation will be introduced only after each later stage
+                  is implemented and tested.
                 </p>
               </div>
               <Link

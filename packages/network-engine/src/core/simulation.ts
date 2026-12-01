@@ -8,7 +8,7 @@ import {
   type EngineError,
   type EngineErrorDetails,
 } from "./errors";
-import type { SimulationEvent, SimulationEventType } from "./events";
+import type { EventTrace, SimulationEvent, SimulationEventType } from "./events";
 import type {
   SimulationCommand,
   SimulationLimits,
@@ -161,6 +161,7 @@ export interface NetworkSimulation {
   step(): Result<SimulationEvent | null, EngineError>;
   run(options?: RunOptions): Result<SimulationRun, EngineError>;
   snapshot(): Readonly<RuntimeSnapshot>;
+  trace(): Readonly<EventTrace>;
   reset(): void;
 }
 
@@ -385,6 +386,13 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
       outcome,
       ...(this.lastError ? { error: this.lastError } : {}),
     });
+  }
+
+  public trace(): Readonly<EventTrace> {
+    return {
+      events: this.events.map(cloneEvent),
+      ...(this.lastError ? { lastError: { ...this.lastError } } : {}),
+    };
   }
 
   public snapshot(): Readonly<RuntimeSnapshot> {

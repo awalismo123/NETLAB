@@ -116,10 +116,17 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
             </CardContent>
           </Card>
 
-          <div className="mb-12 rounded-2xl border border-border bg-surface/60 px-5 py-4 text-sm leading-7 text-muted">
+          <div className="mb-12 rounded-2xl border border-primary/20 bg-primary/[0.05] px-5 py-4 text-sm leading-7 text-muted">
             <strong className="text-foreground">How to read the diagrams:</strong> they are static
             visual explanations. You can zoom and pan them, but they do not send packets or run a
-            network simulation. A functioning two-PC/switch simulator is a later milestone.
+            network simulation. When you are ready to experiment, open the{" "}
+            <Link
+              className="font-semibold text-primary underline underline-offset-4"
+              href={`/${locale}/labs/network-simulator/`}
+            >
+              live two-PC/switch simulator
+            </Link>{" "}
+            to run the same behavior through the deterministic engine.
           </div>
 
           {lesson.sections.map((section) => (
@@ -131,8 +138,11 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
               <ArrowLeft aria-hidden="true" className="size-4" />
               Back to courses
             </Link>
-            <Link className={buttonVariants({ variant: "accent" })} href={`/${locale}/labs/`}>
-              See the lab roadmap <ArrowRight aria-hidden="true" className="size-4" />
+            <Link
+              className={buttonVariants({ variant: "accent" })}
+              href={`/${locale}/labs/network-simulator/`}
+            >
+              Open the live simulator <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
         </article>

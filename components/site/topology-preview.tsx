@@ -94,7 +94,7 @@ export function TopologyPreview() {
         <Controls aria-label="Topology preview controls" showInteractive={false} />
       </ReactFlow>
       <div className="pointer-events-none absolute bottom-4 left-4 rounded-full border border-border bg-background/85 px-3 py-1.5 text-xs text-muted backdrop-blur">
-        Foundation preview · simulation arrives next
+        Milestone 4 · live simulator available
       </div>
     </div>
   );
