@@ -11,6 +11,8 @@ export function KnowledgeCheck({ check }: { check: KnowledgeCheckData }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const isCorrect = selectedIndex === check.correctIndex;
+  const selectedFeedback =
+    submitted && selectedIndex !== null ? check.feedback[selectedIndex] : undefined;
 
   function reset() {
     setSelectedIndex(null);
@@ -98,9 +100,9 @@ export function KnowledgeCheck({ check }: { check: KnowledgeCheckData }) {
         ) : null}
       </div>
 
-      {submitted ? (
+      {selectedFeedback ? (
         <p aria-live="polite" className="mt-4 max-w-3xl text-sm leading-7 text-muted" role="status">
-          {check.explanation}
+          {selectedFeedback}
         </p>
       ) : (
         <p className="mt-4 text-xs text-muted-foreground">
