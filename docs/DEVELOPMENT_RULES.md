@@ -1,6 +1,6 @@
 # NETLAB Development Rules
 
-**Status:** Refined after product review; pending final approval
+**Status:** Approved baseline; Milestone 3 engine implemented; Milestone 4 interface next
 **Date:** 2026-11-28
 **Applies to:** Application code, simulation code, database changes, content, translations, tests, and operations.
 
@@ -18,13 +18,15 @@ These rules protect learner trust and keep NETLAB maintainable. They are stricte
 8. Do not add a paid service, analytics tracker, external lab infrastructure, or major dependency without an approved need and a cost/privacy review.
 9. Do not merge code that fails typecheck, lint, relevant tests, or the documented accessibility/error-state requirements.
 10. Work only on the session's current branch. Do not create or push a different branch.
-11. Until final approval, do not scaffold the application, create migrations, or create cloud resources.
+11. The Milestone 3 engine and approved application foundation may be maintained. Do not create or apply Supabase migrations, modify cloud resources, or deploy without the separate approval required for persistence and operations.
 
 ## 2. Product scope guardrails
 
-### MVP simulator contract
+### MVP engine contract and next interface
 
-The first working simulator is fixed to:
+The Milestone 3 engine contract is approved, implemented, and tested. The next stage exposes it through an interactive simulator interface; the interface must consume engine commands/events/snapshots and must not reimplement protocol behavior.
+
+The first working simulator remains fixed to:
 
 - Two PC nodes.
 - One Ethernet switch.
@@ -52,7 +54,7 @@ The first topology builder may be a fixed workspace rather than a general graph 
 ### Workspace ownership
 
 - `apps/web`: routing, locale shell, page composition, server/client boundaries, application use cases, repositories, and UI.
-- `packages/network-engine`: pure two-PC/switch domain behavior and deterministic evaluation primitives.
+- `packages/network-engine`: implemented pure two-PC/switch domain behavior, deterministic events, snapshots, commands, and execution limits. Lab evaluation and persistence remain future boundaries.
 - `packages/content-schema`: runtime schemas, localized content blocks, terminology/glossary contracts, references, and topology/lab schemas.
 - `content/seed/en`: reviewed English concept/lab fixtures and source metadata.
 - `supabase/migrations`: immutable database migrations and policy changes, after approval.
@@ -244,8 +246,8 @@ Critical paths require behavior assertions, not only snapshots or button-presenc
 
 ## 11. Git and change workflow
 
-- Work on the current session branch only: `arena/b5ddc633-netlab`.
-- Use small focused commits with a clear purpose, for example `docs: refine simulator scope` or `feat(engine): model arp exchange`.
+- Work on the current session branch only; do not switch, create, rename, or push another branch.
+- Use small focused commits with a clear purpose, for example `docs: synchronize milestone 3 status` or `feat(engine): model arp exchange`.
 - Keep generated build output, credentials, large traces, and datasets out of Git unless explicitly required.
 - Review `git diff` and `git status` before committing.
 - Do not rewrite history or force-push without explicit approval.
@@ -301,11 +303,11 @@ A feature is done only when all applicable items are true:
 
 ## 15. Approval-specific rules
 
-Until final planning approval is cleared:
+The fixed Milestone 3 engine scope is approved. Later capabilities remain gated:
 
-- Do not scaffold the full application.
-- Do not create or apply Supabase migrations.
-- Do not create Edge Functions, storage buckets, API keys, branches, or other cloud resources.
+- The next permitted implementation stage is the interactive simulator interface over the existing engine.
+- Do not create or apply Supabase migrations, modify Auth/RLS/Storage, create Edge Functions, or create other cloud resources without separate data/operations approval.
 - Do not deploy or purchase infrastructure.
 - Do not add payment, analytics, or external network-tool integrations.
-- Keep the change limited to approved planning documentation and review work.
+- Do not add routers, VLANs, routing, or other deferred protocols without a new contract and approval.
+- Keep persistence, evaluator, and real-lab changes limited to their approved stages.
