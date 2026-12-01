@@ -1,6 +1,6 @@
 # NETLAB Architecture
 
-**Status:** Refined after product review; pending final approval
+**Status:** Approved baseline; Milestone 3 network engine implemented; Milestone 4 interface next
 **Date:** 2026-11-28
 **Scope:** Application, education/content, simulation, data, localization, deployment, and future real-lab boundaries. This is a design document; it does not apply migrations or create cloud resources.
 
@@ -20,9 +20,9 @@
 
 ## 2. Revised scope decisions
 
-### MVP simulator
+### MVP network engine and simulator interface
 
-The first working simulation has exactly:
+Milestone 3 has implemented and tested the framework-independent engine for exactly:
 
 - Two PC nodes.
 - One Ethernet switch.
@@ -34,6 +34,8 @@ The first working simulation has exactly:
 - ARP request and reply.
 - ICMP ping.
 - Deterministic event stepping, inspection, reset, and execution limits.
+
+The engine is approved as the source of truth for these behaviors. The interactive simulator interface is the next stage: it will provide the fixed topology view, event timeline, controls, and MAC/ARP inspectors by consuming engine commands, events, and snapshots. It must not implement protocol behavior in React Flow or another UI module.
 
 The MVP has one modeled local broadcast domain and no router. Routers, VLANs, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, wireless, and advanced protocols are future engine modules. No UI control may imply that they already work.
 
@@ -71,17 +73,15 @@ English (`en`) is the initial locale. The content system is locale-aware from th
 - Locale-aware URLs are planned from the start, such as `/en/...` and `/so/...`.
 - A missing translation has an explicit fallback policy; it is never silently presented as if it were reviewed in the requested language.
 
-## 3. Inspection snapshot
+## 3. Inspection and implementation snapshot
 
-The repository and connected integrations were inspected before this proposal:
+The original planning inspection found a public `awalismo123/NETLAB` repository with a minimal application foundation and no approved cloud changes. The implementation state is now:
 
-- **Git repository:** `awalismo123/NETLAB`, public GitHub repository, default branch `main`, initially containing only `README.md`. The working branch is `arena/b5ddc633-netlab`.
-- **GitHub integration:** A dedicated GitHub connector is not available in this session. Repository operations are available through the configured local `git` remote and authenticated `gh` CLI. No application structure or CI was present initially.
-- **Supabase connector:** Enabled and credentials validated successfully. Read and write administration tools are available, including project inspection, SQL/migration execution, auth configuration, storage-related project health, Edge Functions, secrets, and project lifecycle operations.
-- **Selected Supabase project:** `NETLAB`, reference `ynxgeqcdvtkaxygqjraw`, region `eu-west-2`, status `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002. Auth, database, REST, Storage, and Realtime health checks were healthy at inspection time.
-- **Supabase project state:** No migrations and no Edge Functions were listed. No database schema was changed and no cloud resource was created by the planning work.
+- **Git repository:** `awalismo123/NETLAB`, public GitHub repository, default branch `main`. The framework-independent Milestone 3 engine is implemented in `packages/network-engine` and verified by deterministic tests.
+- **Application boundary:** The existing Next.js foundation and lesson remain available. The interactive simulator interface, worker adapter, persistence, evaluator, and authentication are not implemented by Milestone 3.
+- **Supabase:** No migrations, schema changes, authentication flow, storage resources, Edge Functions, or cloud resources were added for Milestone 3. Supabase remains a future application boundary and is not a dependency of the engine.
 
-The project reference is recorded for planning traceability only. It must be supplied through environment configuration during implementation, not hard-coded into client logic.
+Any previously inspected project reference is recorded for planning traceability only. It must be supplied through environment configuration during a separately approved implementation, not hard-coded into client logic.
 
 ## 4. System context
 
@@ -136,9 +136,12 @@ Use cases validate input, authorize the current actor, call repositories, and tr
 
 ### 5.3 Domain layer
 
-- `packages/network-engine`: the two-PC/switch device model, Ethernet, MAC learning, ARP, IPv4 configuration, ICMP, event queue, state snapshots, and evaluator primitives.
-- `packages/content-schema`: lesson block schemas, locale/translation keys, glossary contracts, lab scenario schemas, topology snapshot schemas, and source-review metadata.
+- `packages/network-engine`: the implemented two-PC/switch device model, Ethernet, MAC learning, ARP, IPv4 configuration, ICMP, deterministic event queue, typed events, state snapshots, commands, and execution limits.
+- `packages/content-schema`: future lesson block schemas, locale/translation keys, glossary contracts, lab scenario schemas, topology snapshot schemas, and source-review metadata; it is not implemented in Milestone 3.
+
 - Shared domain errors and version identifiers.
+
+The evaluator, persistence, migration, and serialization-adapter boundaries remain future application work. The current engine exposes canonical topology/version fields but does not store submissions or calculate lab scores.
 
 The engine must not import Next.js, React, Supabase, DOM APIs, Vercel APIs, timers, or uncontrolled randomness.
 
@@ -151,6 +154,8 @@ The engine must not import Next.js, React, Supabase, DOM APIs, Vercel APIs, time
 - Storage/search/achievement adapters only when the corresponding later feature is approved.
 
 ## 6. Proposed repository structure
+
+The structure below remains the target application architecture. The implemented Milestone 3 engine is deliberately smaller than the target: its actual package layout and public API are recorded in [`NETWORK_ENGINE.md`](./NETWORK_ENGINE.md). The interactive UI, `content-schema`, evaluator, serialization migrations, and persistence modules remain future work.
 
 ```text
 NETLAB/
@@ -382,7 +387,16 @@ The numbers are configuration owned by the engine/evaluator version, not magic c
 | External tools require privileged access | Security and operational cost | Future server-side adapters with isolated jobs and cleanup |
 | Provider quotas or pauses change | Unexpected unavailability/cost | Verify plan before launch; cache public data and cap writes |
 
-## 16. Decisions awaiting final approval
+## 16. Completed and remaining decisions
+
+Completed for Milestone 3:
+
+- The two-PC/one-switch engine contract is approved and implemented.
+- The engine is framework-independent, deterministic, bounded, and the source of truth for Ethernet, switching, ARP, IPv4 local-delivery decisions, and ICMP ping.
+- The interactive simulator interface remains separate and is the next implementation stage.
+- No Supabase schema, authentication, persistence, evaluator, or real-lab infrastructure is required or changed by the engine.
+
+Still requiring separate approval before the corresponding later work:
 
 - Confirm the exact two-PC/switch first lab fault and assessment.
 - Confirm `/en/...` locale URLs from the first implementation.

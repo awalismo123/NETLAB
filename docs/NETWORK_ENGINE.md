@@ -1,8 +1,9 @@
 # NETLAB Network Simulation Engine
 
-**Status:** Refined MVP domain contract; pending final approval
+**Status:** Approved and implemented — Milestone 3 complete
 **Date:** 2026-11-28
-**Purpose:** Define a truthful, deterministic, UI-independent simulation of two PCs communicating through one Ethernet switch.
+**Purpose:** Record the truthful, deterministic, UI-independent engine implemented for two PCs communicating through one Ethernet switch.
+**Next stage:** Build the interactive simulator interface on top of this engine; do not duplicate protocol behavior in the UI.
 
 ## 1. Engine boundary
 
@@ -10,13 +11,15 @@ The engine is an educational simulator. It calculates the behavior shown in the 
 
 React components may display topology state, animate events, and expose controls. They must not decide how Ethernet, MAC learning, ARP, IPv4 configuration, or ICMP delivery works.
 
-The first engine contract is fixed and intentionally small:
+The first engine contract is approved, implemented, and intentionally small:
 
 ```text
 PC A ── Ethernet link ── Switch ── Ethernet link ── PC B
 ```
 
 Both PCs are on the same modeled local broadcast domain. There is no router or default gateway in the MVP.
+
+Milestone 3 delivers the engine package, validation, protocol transitions, deterministic runtime, snapshots, and tests. It does not deliver the interactive simulator interface: there is no React Flow adapter, event timeline, browser control surface, Web Worker adapter, persistence, or Supabase integration yet. Those belong to later stages and must consume this engine rather than reimplement it.
 
 ## 2. MVP capabilities
 
@@ -35,8 +38,9 @@ A capability is supported only when its rules, limits, event output, and tests a
 | IPv4 configuration | Static IPv4 address and subnet mask on each PC; both must be valid for the modeled local experiment |
 | ARP | Request/reply for local IPv4 destination, ARP cache state, and failure events |
 | ICMP ping | Echo request/reply after local neighbor resolution; unreachable/configuration failure evidence |
-| Deterministic execution | Stable event order, virtual time, repeatable state, and hard resource limits |
-| Inspection | Event trace, MAC table, ARP cache, PC interface configuration, and final outcome |
+| Deterministic execution | Stable event order, virtual time, repeatable state, stable IDs, and hard resource limits |
+| Runtime commands | `configure_pc`, `send_ping`, and `reset`, with validation before mutation |
+| Inspection | Event trace, MAC table, ARP cache, PC interface configuration, ping results, and final outcome |
 
 The MVP does not emulate link-layer collisions, electrical signaling, switch ASIC internals, vendor CLI syntax, or every Ethernet option. Any simplification is documented in the lesson and engine tests.
 
@@ -74,43 +78,45 @@ Later capabilities must have separate domain contracts. The MVP must not expose 
 - Hiding nondeterminism behind an animation timeline.
 - Providing a decorative packet animation when the underlying event cannot be explained by a rule.
 
-## 5. Package boundaries
+## 5. Implemented package boundaries
 
-Proposed package layout:
+Milestone 3 implements the following private workspace package. The public entry point is `src/index.ts`; it re-exports the core, model, and protocol modules below.
 
 ```text
-packages/network-engine/src/
-├── core/
-│   ├── ids.ts
-│   ├── clock.ts
-│   ├── event-queue.ts
-│   ├── commands.ts
-│   ├── errors.ts
-│   └── result.ts
-├── model/
-│   ├── topology.ts
-│   ├── pc.ts
-│   ├── switch.ts
-│   ├── ethernet-interface.ts
-│   ├── link.ts
-│   ├── ethernet-frame.ts
-│   ├── ipv4.ts
-│   └── tables.ts
-├── protocols/
-│   ├── arp.ts
-│   └── icmp.ts
-├── evaluator/
-│   ├── scenario.ts
-│   ├── checks.ts
-│   └── score.ts
-├── serialization/
-│   ├── schema.ts
-│   ├── migrate.ts
-│   └── canonicalize.ts
-└── index.ts
+packages/network-engine/
+├── package.json
+├── README.md
+├── src/
+│   ├── core/
+│   │   ├── clock.ts
+│   │   ├── commands.ts
+│   │   ├── errors.ts
+│   │   ├── event-queue.ts
+│   │   ├── events.ts
+│   │   ├── ids.ts
+│   │   ├── result.ts
+│   │   └── simulation.ts
+│   ├── model/
+│   │   ├── ethernet-frame.ts
+│   │   ├── ethernet-interface.ts
+│   │   ├── ipv4.ts
+│   │   ├── mac.ts
+│   │   ├── messages.ts
+│   │   ├── switch.ts
+│   │   ├── tables.ts
+│   │   └── topology.ts
+│   ├── protocols/
+│   │   ├── arp.ts
+│   │   └── icmp.ts
+│   └── index.ts
+└── tests/
+    ├── protocols.test.ts
+    ├── simulation.test.ts
+    ├── switch.test.ts
+    └── value-validation.test.ts
 ```
 
-The package may depend on a small runtime schema validator if approved, but it must not depend on React, Next.js, Supabase, the DOM, browser timers, uncontrolled randomness, or network access.
+There is no evaluator, migration, serialization-version adapter, React Flow adapter, Web Worker adapter, or browser control module in Milestone 3. The package has no runtime dependency on React, Next.js, Supabase, the DOM, browser timers, uncontrolled randomness, or network access.
 
 ## 6. Domain model
 
@@ -160,7 +166,7 @@ The engine models only the ARP behavior required to resolve one PC's local IPv4 
 
 MVP IPv4 configuration includes an address and subnet mask on each PC. There is no router/default gateway. A PC can treat the other PC as a local destination only when the configured masks make that decision valid. If the destination is considered remote and no gateway exists, the engine emits a clear configuration failure rather than inventing a route.
 
-The ICMP model supports the echo request/reply exchange needed for ping and the relevant failure outcome. Checksum and payload validation should be implemented to the level advertised by the lesson; unsupported fields return typed errors rather than being silently accepted.
+The ICMP model supports the echo request/reply exchange needed for ping and the relevant failure outcome. Milestone 3 validates the supported message structure, addresses, protocol tags, and bounded payload sizes; it does not calculate or verify Ethernet, IPv4, or ICMP checksums. Unsupported fields return typed errors rather than being silently accepted.
 
 ### 6.5 Runtime tables
 
@@ -188,27 +194,43 @@ A simulation has a canonical input and controlled runtime state:
 
 No engine code may call `Date.now()`, `Math.random()`, browser timers, or network APIs. Two runs with the same inputs and engine version must have equivalent canonical events.
 
-### Suggested interface
+### Implemented TypeScript API
 
-The exact TypeScript API is finalized during implementation, but it should have this shape:
+The public API is finalized in `packages/network-engine/src/index.ts` and is framework-independent. All fallible constructors, validators, topology creation, and runtime commands use the exported discriminated-union `Result<T, EngineError>` type.
 
 ```ts
+export function createDefaultTopology(): TopologyInput;
+export function validateTopology(input: unknown): Result<ValidatedTopology, EngineError>;
+export function canonicalTopology(topology: ValidatedTopology): TopologyInput;
+
+export function createNetworkSimulation(
+  input?: unknown,
+  limits?: SimulationLimits,
+): Result<NetworkSimulation, EngineError>;
+export const createSimulation: typeof createNetworkSimulation;
+
 export type SimulationCommand =
-  | { type: "configure_pc"; pc: PcId; patch: PcConfigurationPatch }
-  | { type: "send_ping"; source: PcId; destination: IPv4Address }
-  | { type: "reset" };
+  | { readonly type: "configure_pc"; readonly pc: string; readonly patch: PcConfigurationPatch }
+  | { readonly type: "send_ping"; readonly source: string; readonly destination: string }
+  | { readonly type: "reset" };
 
 export interface SimulationLimits {
-  maxEvents: number;
-  maxVirtualTime: number;
-  maxPayloadBytes: number;
-  maxCommands: number;
+  readonly maxEvents: number;
+  readonly maxVirtualTime: number;
+  readonly maxPayloadBytes: number;
+  readonly maxCommands: number;
+  readonly maxQueuedEvents?: number;
+}
+
+export interface RunOptions {
+  readonly maxSteps?: number;
 }
 
 export interface SimulationRun {
-  finalState: Readonly<RuntimeSnapshot>;
-  events: readonly SimulationEvent[];
-  outcome: "completed" | "stopped" | "limit_exceeded" | "error";
+  readonly finalState: Readonly<RuntimeSnapshot>;
+  readonly events: readonly SimulationEvent[];
+  readonly outcome: "completed" | "stopped" | "limit_exceeded" | "error";
+  readonly error?: EngineError;
 }
 
 export interface NetworkSimulation {
@@ -219,6 +241,10 @@ export interface NetworkSimulation {
   reset(): void;
 }
 ```
+
+The default limits are `maxEvents: 512`, `maxVirtualTime: 512`, `maxPayloadBytes: 1500`, `maxCommands: 64`, and `maxQueuedEvents: 512`. Custom limits must be positive safe integers. The current engine version is `0.1.0` and the topology schema version is `1`.
+
+The index also exports the validated value helpers (`parseMacAddress`, `parseIPv4Address`, `parseSubnetMask`, `sameSubnet`, and related conversions), Ethernet interface/frame constructors and validators, `EthernetSwitch`, ARP factories, and ICMP/IPv4 factories. The runtime commands are the only simulation mutation boundary; `snapshot()` returns copied read-only data and `reset()` restores the validated initial topology.
 
 Commands must be validated before mutation. A failed command returns a reason and leaves the prior state unchanged. The UI's pause control stops calling `step`/`run`; pause is not a hidden protocol state.
 
@@ -269,21 +295,21 @@ The trace must show the request, reply, MAC learning, forwarding decisions, cach
 
 A wrong address, wrong mask, down interface, missing link, ARP failure, or malformed message must produce a distinct explainable outcome where the model supports that distinction.
 
-## 9. Events and UI adapter
+## 9. Implemented events and future UI adapter
 
-Events are domain facts, not animation instructions. Suggested MVP categories:
+Events are domain facts, not animation instructions. Milestone 3 emits the following event types:
 
-- `command.accepted`, `command.rejected`
+- `command.accepted`
 - `frame.created`, `frame.entered_switch`, `frame.forwarded`, `frame.flooded`, `frame.delivered`, `frame.dropped`
 - `mac.learned`, `mac.lookup_hit`, `mac.lookup_miss`
-- `arp.requested`, `arp.replied`, `arp.cache_updated`, `arp.failed`
+- `arp.requested`, `arp.replied`, `arp.cache_hit`, `arp.cache_updated`, `arp.failed`
 - `ipv4.configuration_validated`, `ipv4.no_gateway`
-- `icmp.echo_requested`, `icmp.echo_replied`, `icmp.failed`
+- `icmp.echo_requested`, `icmp.echo_replied`, `icmp.completed`, `icmp.failed`
 - `simulation.completed`, `simulation.limit_exceeded`, `simulation.error`
 
-Each event includes an event ID, virtual time, stable sequence, source device/interface where relevant, a safe summary, and references to frame/message IDs. Full payload details are available only within configured limits.
+Each event includes an event ID, virtual time, stable sequence, actor, and safe summary, with optional cause/details and frame/message/port references. Full frame/message payloads remain in bounded runtime state rather than being placed in every event. A rejected command returns an `EngineError` and does not emit a `command.rejected` event.
 
-The UI adapter maps events to:
+The interactive UI adapter is the next stage and will map these events to:
 
 - React Flow highlights on the fixed two-PC/switch diagram.
 - A step-by-step event timeline.
@@ -291,11 +317,11 @@ The UI adapter maps events to:
 - Switch MAC table and PC ARP cache snapshots.
 - Accessible text summaries and a static trace view.
 
-The adapter may choose how to animate an event, but it cannot invent an event or reorder facts in a way that changes the causal story.
+No adapter is implemented in Milestone 3. When added, it may choose how to animate an event, but it cannot invent an event or reorder facts in a way that changes the causal story.
 
-## 10. First laboratory evaluator
+## 10. First laboratory evaluator (future; not implemented in Milestone 3)
 
-The first lab has one safe public scenario:
+The engine supplies the deterministic behavior a first lab can use, but Milestone 3 does not implement a lab evaluator, hidden checks, submission replay, persistence, or result storage. The first lab has one safe public scenario:
 
 - Two PCs connected to one switch.
 - One deliberate IPv4 configuration fault, such as an incorrect address or subnet mask, selected during content design.
@@ -316,79 +342,77 @@ The trusted evaluator validates the submission, replays it, calculates checks fr
 
 ## 11. Versioning and serialization
 
-- `engineVersion` identifies behavior that can affect a result.
-- `topologySchemaVersion` identifies the serialized shape.
-- `labDefinitionVersion` identifies the public scenario.
-- Migrations are pure functions from an older snapshot to a newer snapshot and have fixture tests.
-- Unsupported snapshots are reported and preserved; they are not silently discarded or rewritten.
-- Lab submissions/results store engine, lab-definition, and evaluator versions so historical outcomes remain explainable.
-- Canonicalization sorts stable collections and removes view-only data before hashing/comparison.
+Implemented in Milestone 3:
+
+- `engineVersion` is `0.1.0` and identifies behavior that can affect a result.
+- `topologySchemaVersion` is `1` and identifies the validated topology shape.
+- `canonicalTopology` sorts stable devices, ports, and links and removes view-only data because the topology model has no canvas coordinates.
+- Unsupported engine/schema versions and unknown fields are rejected with typed errors.
+
+Not yet implemented:
+
+- `labDefinitionVersion` and evaluator versioning.
+- Pure migrations from older snapshots and migration fixture tests.
+- Persisted lab submissions/results and replay metadata.
+- A saved-workspace serialization package beyond the canonical topology helper.
+
+Future persistence must preserve unsupported snapshots rather than silently discarding or rewriting them.
 
 ## 12. Safety limits
 
 The engine must reject or stop on:
 
-- Extra devices, links, routers, switches, routes, VLANs, or unknown schema fields in an MVP topology.
-- Too many commands, queued events, virtual-time steps, or payload bytes.
+- Extra devices, links, routers, switches, routes, VLANs, gateways, or unknown schema fields in an MVP topology.
+- Too many commands, queued work items, emitted events, virtual-time steps, or payload bytes.
 - Invalid MAC/IP/mask/interface/link values.
-- Malformed topology JSON or unknown schema versions.
+- Malformed topology JSON or unknown engine/schema versions.
 - Repeated commands that would otherwise create an unbounded queue.
 
-A limit result is a first-class outcome with a user-safe explanation. It must not become a successful-looking animation.
+The implemented defaults are 512 events, 512 virtual-time units, 1,500 payload bytes, 64 commands, and 512 queued work items. A limit result is a first-class `limit_exceeded` outcome with a user-safe explanation; it must not become a successful-looking animation.
 
-## 13. Testing strategy
+## 13. Milestone 3 tests and verification
 
-### Unit tests
+Milestone 3 currently has four Vitest files and twenty passing tests under `packages/network-engine/tests/`.
 
-- MAC address parsing and equality.
-- IPv4 address/mask validation and same-local-network decision.
-- Ethernet frame/message validation and payload limits.
-- Switch source-MAC learning.
-- Known unicast, unknown unicast, broadcast, and drop behavior.
-- ARP request/reply/cache/failure behavior.
-- ICMP echo success and configuration failure behavior.
-- Command validation and no-mutation-on-error.
-- Event ordering and canonical serialization.
+### Implemented unit and scenario coverage
 
-### Scenario/golden tests
+- `value-validation.test.ts`: canonical MAC values, IPv4 and contiguous mask validation, same-subnet logic, canonical topology acceptance, duplicate/unknown-field and router/VLAN/extra-device rejection.
+- `switch.test.ts`: source-MAC learning, broadcast flooding, unknown-unicast flooding, known-unicast forwarding, ingress exclusion, down-link handling, malformed-frame rejection, and table immutability on invalid input.
+- `protocols.test.ts`: ARP request/reply construction, Ethernet frame construction, ICMP echo request/reply and IPv4 packet construction, and interface rejection of broadcast/zero MACs.
+- `simulation.test.ts`: first ping, second ping with ARP cache reuse, no-gateway failure, down interface/link failures, deterministic traces, step/run/reset, execution limits, and invalid-command immutability.
 
-- A fresh two-PC topology starts with empty MAC/ARP tables.
-- First ping performs ARP broadcast, switch learning, ARP reply, and ICMP request/reply.
-- A second ping uses the modeled learned MAC/ARP state where applicable.
-- An unknown unicast floods before the destination MAC is learned.
-- A known unicast uses only the learned destination port.
-- A broadcast is never forwarded back out the ingress port.
-- An incorrect IPv4 address or mask prevents local delivery with a clear reason.
-- A missing link or administratively down interface fails without hanging.
-- Repeated runs produce the same canonical event sequence.
-- Extra router/VLAN/trunk/route data is rejected by the MVP validator.
+The first-ping trace is causal and rule-driven: ARP request and broadcast flooding precede ARP reply/cache update, which precede ICMP echo request/reply and completion. The second ping emits `arp.cache_hit` without a second ARP request/reply.
 
-### Property and fuzz tests
+### Commands
 
-Where practical, generate valid/invalid MACs, IPv4 addresses, masks, and bounded frame sequences to prove:
+Run from the repository root:
 
-- No event is emitted after a terminal error.
-- No frame leaves the switch through an ineligible or ingress port.
-- A failed command does not mutate state.
-- Event count never exceeds limits.
-- Canonicalization is idempotent.
-- The fixed topology invariant is preserved.
+```bash
+corepack pnpm test
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm format
+corepack pnpm build
+git diff --check
+```
 
-### Integration and end-to-end tests
+At the Milestone 3 verification point, all six commands pass. The production build verifies the existing Next.js application; it does not mean the interactive simulator interface has been built.
 
-- Worker message protocol round trip.
-- React Flow conversion to/from the canonical two-PC/switch topology.
-- Lab submission replay through the trusted route.
-- Public lesson payload never includes hidden check data.
-- An authenticated student cannot access another student's workspace, submission, or result.
+### Future coverage, not part of Milestone 3
+
+- Property/fuzz tests beyond the current bounded examples.
+- Worker message protocol round trips.
+- React Flow conversion and UI behavior tests.
+- Lab submission replay, evaluator, persistence, RLS, and end-to-end learner flows.
+- Serialization migrations and hidden-check leakage tests.
 
 ## 14. Performance and execution placement
 
-- Start with synchronous engine tests and a local browser run.
-- Move the fixed simulation into a Web Worker if animation/event inspection affects main-thread responsiveness.
-- Run authoritative evaluation on a server boundary with strict request limits.
-- Keep traces in memory/local UI unless bounded diagnostic evidence is explicitly needed.
-- Do not make the engine depend on a database or network call; it must remain reusable in tests, workers, server routes, and future adapters.
+- Milestone 3 runs synchronously in framework-independent TypeScript tests and can be called by a future browser interface.
+- No Web Worker adapter is implemented yet. A future worker must transport commands/events/snapshots without becoming a second protocol implementation.
+- A future authoritative evaluator may run on a server boundary with strict request limits; no evaluator route exists yet.
+- Traces and snapshots remain in memory until a bounded persistence requirement is approved.
+- The engine does not depend on a database or network call and remains reusable in tests, workers, server routes, and future adapters.
 
 ## 15. Future expansion rules
 

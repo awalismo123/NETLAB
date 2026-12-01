@@ -6,9 +6,11 @@ NETLAB is a public networking education platform. Build accurate learning experi
 
 ## Current implementation boundary
 
-The current foundation stage must not implement the simulator, Supabase schema, authentication, course management, or real network emulation.
+The application foundation and Milestone 3 network engine are complete. The engine contract below is approved and implemented in `packages/network-engine`; it is not a placeholder for future work.
 
-The first simulator contract, for the next approved stage, is fixed to:
+The next stage is Milestone 4: an interactive simulator interface that consumes engine commands, events, and snapshots. The interface is not implemented yet. Do not move protocol behavior into React Flow, add a second protocol implementation, or treat the current lesson shell as a simulator.
+
+The approved and implemented engine contract is fixed to:
 
 - Two PCs.
 - One Ethernet switch.
@@ -17,8 +19,9 @@ The first simulator contract, for the next approved stage, is fixed to:
 - MAC learning.
 - Broadcast, unknown-unicast, and known-unicast forwarding.
 - Static IPv4 configuration, ARP request/reply, and ICMP ping.
+- Deterministic virtual execution, event traces, snapshots, reset, stepping, and resource limits.
 
-Routers, VLANs, trunking, routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, external tools, and real laboratory infrastructure are deferred.
+The engine is separate from the simulator interface, authentication, persistence, trusted evaluation, and real network emulation. Routers, VLANs, trunking, routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, external tools, and real laboratory infrastructure are deferred.
 
 ## Stack and boundaries
 

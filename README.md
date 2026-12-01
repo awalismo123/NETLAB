@@ -4,7 +4,7 @@ NETLAB is a public interactive networking education platform. The project is bei
 
 ## Current stage
 
-This branch contains the approved application foundation, first networking lesson, and the framework-independent MVP network engine:
+**Milestone 3 is complete: the deterministic two-PC/switch network engine is implemented and tested.** The repository is now preparing for Milestone 4, the interactive simulator interface that will consume the existing engine.
 
 - Next.js App Router with TypeScript strict mode
 - Tailwind CSS and shadcn/ui-compatible component conventions
@@ -12,12 +12,12 @@ This branch contains the approved application foundation, first networking lesso
 - English locale route at `/en/`
 - Responsive public application shell and landing page
 - First complete educational lesson at `/en/lessons/how-do-two-computers-communicate/`
-- Deterministic two-PC/Ethernet-switch engine in `packages/network-engine`
+- Framework-independent deterministic engine in `packages/network-engine`
 - Automated engine unit and scenario tests
 - Placeholder routes for courses, learning paths, and labs
 - Accessible loading, error, and interactive knowledge-check states
 
-The simulator interface, authentication, Supabase schema, course management, and real network emulation are intentionally deferred.
+The engine is implemented; the interactive simulator interface, authentication, Supabase schema, course management, trusted evaluator, and real network emulation are intentionally deferred to later stages.
 
 ## Prerequisites
 
@@ -55,7 +55,7 @@ app/                 Next.js routes, layouts, loading, and error boundaries
 components/          Reusable UI, site shell, and visual foundations
 lib/                 Small shared utilities and locale contracts
 content/             Reviewed seed content for later implementation
-packages/             Future framework-independent domain packages
+packages/             Framework-independent domain packages, including the completed network engine
 docs/                Product, architecture, database, engine, and roadmap plans
 ```
 
