@@ -58,6 +58,7 @@ The exported command union is:
 - `step()` — processes one scheduled work item and returns the emitted event, if any.
 - `run({ maxSteps? })` — drains the queue or returns `completed`, `stopped`, `limit_exceeded`, or `error`.
 - `snapshot()` — returns a read-only runtime snapshot containing topology, MAC table, ARP caches, ping results, virtual time, counts, pending work, and outcome.
+- `trace()` — returns the read-only event trace already emitted by the engine, including the command-acceptance event needed by UI adapters.
 - `reset()` — restores the validated initial topology and clears runtime state.
 
 Other exported constructors and helpers include `validateTopology`, `canonicalTopology`, `parseMacAddress`, `parseIPv4Address`, `parseSubnetMask`, `sameSubnet`, `createEthernetInterface`, `createEthernetFrame`, `validateEthernetFrame`, `EthernetSwitch`, ARP factories, and ICMP/IPv4 factories.

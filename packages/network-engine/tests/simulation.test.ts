@@ -144,6 +144,19 @@ describe("two-PC/switch simulation", () => {
     expect(firstRun.finalState).toEqual(secondRun.finalState);
   });
 
+  it("exposes the emitted trace for read-only interface adapters", () => {
+    const simulation = createSimulation();
+    valueOf(
+      simulation.dispatch({ type: "send_ping", source: "pc-a", destination: "192.168.10.20" }),
+    );
+
+    expect(simulation.trace().events[0]?.type).toBe("command.accepted");
+    const firstTrace = simulation.trace();
+    valueOf(simulation.step());
+    expect(simulation.trace().events.length).toBeGreaterThan(firstTrace.events.length);
+    expect(firstTrace.events).toHaveLength(1);
+  });
+
   it("supports step-by-step execution and reset", () => {
     const simulation = createSimulation();
     valueOf(
