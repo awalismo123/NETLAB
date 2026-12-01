@@ -4,7 +4,7 @@ NETLAB is a public interactive networking education platform. The project is bei
 
 ## Current stage
 
-This branch contains the approved application foundation only:
+This branch contains the approved application foundation, first networking lesson, and the framework-independent MVP network engine:
 
 - Next.js App Router with TypeScript strict mode
 - Tailwind CSS and shadcn/ui-compatible component conventions
@@ -12,10 +12,12 @@ This branch contains the approved application foundation only:
 - English locale route at `/en/`
 - Responsive public application shell and landing page
 - First complete educational lesson at `/en/lessons/how-do-two-computers-communicate/`
+- Deterministic two-PC/Ethernet-switch engine in `packages/network-engine`
+- Automated engine unit and scenario tests
 - Placeholder routes for courses, learning paths, and labs
 - Accessible loading, error, and interactive knowledge-check states
 
-The networking simulator, authentication, Supabase schema, course management, and real network emulation are intentionally deferred.
+The simulator interface, authentication, Supabase schema, course management, and real network emulation are intentionally deferred.
 
 ## Prerequisites
 
@@ -35,6 +37,7 @@ Open [http://localhost:3000](http://localhost:3000). The root route redirects to
 ## Verification commands
 
 ```bash
+corepack pnpm test
 corepack pnpm lint
 corepack pnpm typecheck
 corepack pnpm format
