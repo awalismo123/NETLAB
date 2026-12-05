@@ -1,6 +1,6 @@
 # NETLAB Architecture
 
-**Status:** Approved baseline; Milestones 3 and 4 implemented; Milestone 5 first complete learning experience next
+**Status:** Approved baseline; Milestones 3, 4, and 5 implemented; Milestone 6 learner persistence and MVP hardening next
 **Date:** 2026-11-28
 **Scope:** Application, education/content, simulation, data, localization, deployment, and future real-lab boundaries. This is a design document; it does not apply migrations or create cloud resources.
 
@@ -36,6 +36,8 @@ Milestone 3 implemented and tested the framework-independent engine for exactly:
 - Deterministic event stepping, inspection, reset, and execution limits.
 
 Milestone 4 implements the learner-facing interface at `/en/labs/network-simulator/`. It consumes engine commands, chronological events/traces, and read-only snapshots for the fixed React Flow topology, controls, event timeline, PC ARP-cache and switch MAC-table inspectors, static trace, and typed failure/limit feedback. React Flow is a presentation/view model only; it does not implement protocol behavior, change canonical network state, or create decorative event paths.
+
+Milestone 5 composes that interface into the public concept experience and guided lab at `/en/labs/two-pc-switch-troubleshooting/`. The lab scenario, deliberate IPv4 fault, progressive hints, evidence summary, and local completion rule live outside the engine; the required success state still comes from the engine snapshot and trace.
 
 The MVP has one modeled local broadcast domain and no router. Routers, VLANs, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, wireless, and advanced protocols are future engine modules. No UI control may imply that they already work.
 
@@ -78,8 +80,8 @@ English (`en`) is the initial locale. The content system is locale-aware from th
 The original planning inspection found a public `awalismo123/NETLAB` repository with a minimal application foundation and no approved cloud changes. The implementation state is now:
 
 - **Git repository:** `awalismo123/NETLAB`, public GitHub repository, default branch `main`. The framework-independent Milestone 3 engine is implemented in `packages/network-engine` and verified by deterministic tests.
-- **Application boundary:** The existing Next.js foundation and lesson remain available. The Milestone 4 simulator is implemented in `components/simulator/` and exposed at `/[locale]/labs/network-simulator/`; it runs the engine locally in the browser. A worker adapter, persistence, evaluator, and authentication remain future work.
-- **Supabase:** No migrations, schema changes, authentication flow, storage resources, Edge Functions, or cloud resources were added for Milestones 3 or 4. Supabase remains a future application boundary and is not a dependency of the engine.
+- **Application boundary:** The existing Next.js foundation and lesson remain available. The Milestone 4 simulator is implemented in `components/simulator/`, and Milestone 5 adds the lesson journey plus `components/labs/troubleshooting-lab.tsx` at `/[locale]/labs/two-pc-switch-troubleshooting/`; all run the engine locally in the browser. A worker adapter, persistence, evaluator, and authentication remain future work.
+- **Supabase:** No migrations, schema changes, authentication flow, storage resources, Edge Functions, or cloud resources were added for Milestones 3–5. Supabase remains a future application boundary and is not a dependency of the engine.
 
 Any previously inspected project reference is recorded for planning traceability only. It must be supplied through environment configuration during a separately approved implementation, not hard-coded into client logic.
 
@@ -116,9 +118,9 @@ The browser may run the bounded two-PC simulation locally for responsiveness. It
 - Next.js App Router server components for public content and initial data loading.
 - A locale segment for content routes, initially `[locale] = en`.
 - Client components only where interactivity is required: event controls, topology canvas, inspectors, forms, and auth transitions.
-- `components/simulator/` owns the Milestone 4 presentation adapter and local UI state; it calls the engine package and never owns protocol transitions.
+- `components/simulator/` owns the Milestone 4 presentation adapter and local UI state; `components/lesson/` and `components/labs/` compose that adapter for Milestone 5 without owning protocol transitions.
 - Tailwind CSS and shadcn/ui primitives for accessible design.
-- React Flow (`@xyflow/react`) for visualizing the fixed MVP topology. In Milestone 4 it renders exactly two PCs, one Ethernet switch, and two links from engine snapshots; React Flow state is a view model, not the source of network behavior. General topology editing remains deferred.
+- React Flow (`@xyflow/react`) for visualizing the fixed MVP topology. In Milestones 4–5 it renders exactly two PCs, one Ethernet switch, and two links from engine snapshots; React Flow state is a view model, not the source of network behavior. General topology editing remains deferred.
 - Framer Motion for restrained, optional motion. `prefers-reduced-motion` must switch to a static/event-list experience.
 
 ### 5.2 Education/application layer
@@ -138,7 +140,7 @@ Use cases validate input, authorize the current actor, call repositories, and tr
 ### 5.3 Domain layer
 
 - `packages/network-engine`: the implemented two-PC/switch device model, Ethernet, MAC learning, ARP, IPv4 configuration, ICMP, deterministic event queue, typed events, state snapshots, commands, and execution limits.
-- `packages/content-schema`: future lesson block schemas, locale/translation keys, glossary contracts, lab scenario schemas, topology snapshot schemas, and source-review metadata; it remains future work after Milestone 4.
+- `packages/content-schema`: future generalized lesson block schemas, locale/translation keys, glossary contracts, topology snapshot schemas, and source-review metadata. Milestone 5 keeps the reviewed English lesson and lab scenario in version-controlled `content/` until that package is approved.
 
 - Shared domain errors and version identifiers.
 
@@ -156,7 +158,7 @@ The engine must not import Next.js, React, Supabase, DOM APIs, Vercel APIs, time
 
 ## 6. Proposed repository structure
 
-The structure below remains the target application architecture. The implemented repository is deliberately smaller than the target: its actual package layout and public API are recorded in [`NETWORK_ENGINE.md`](./NETWORK_ENGINE.md), and the current Milestone 4 interface lives under `components/simulator/` with the route at `app/[locale]/labs/network-simulator/`. The `content-schema`, evaluator, serialization migrations, and persistence modules remain future work.
+The structure below remains the target application architecture. The implemented repository is deliberately smaller than the target: its actual package layout and public API are recorded in [`NETWORK_ENGINE.md`](./NETWORK_ENGINE.md), the Milestone 4 interface lives under `components/simulator/`, and the Milestone 5 lesson/lab composition lives under `components/lesson/`, `components/labs/`, and `content/`. The `content-schema`, evaluator, serialization migrations, and persistence modules remain future work.
 
 ```text
 NETLAB/
@@ -239,9 +241,9 @@ The `content-schema` package remains small. It exists to ensure localized blocks
 3. The renderer presents simple and technical explanations before interactive controls.
 4. Diagram and animation blocks consume the same typed engine events used by experiments; they do not duplicate protocol rules.
 5. The experiment uses the bounded two-PC/switch engine locally or in a worker.
-6. The lab uses the same public scenario but submits a canonical snapshot to the trusted evaluator.
-7. The assessment records learner evidence/progress, not a fabricated success flag.
-8. The next-step block links prerequisites and the next concept in the path.
+6. The Milestone 5 lab uses a separate public scenario definition and derives local completion from the engine snapshot and chronological trace; submission to a trusted evaluator is deferred.
+7. The assessment records local learner evidence, not a fabricated success flag or official score.
+8. The next-step block links prerequisites and the next concept or practice lab in the path.
 
 Every interactive block has an accessible static/text alternative.
 
@@ -390,19 +392,18 @@ The numbers are configuration owned by the engine/evaluator version, not magic c
 
 ## 16. Completed and remaining decisions
 
-Completed for Milestones 3 and 4:
+Completed for Milestones 3–5:
 
 - The two-PC/one-switch engine contract is approved and implemented.
 - The engine is framework-independent, deterministic, bounded, and the source of truth for Ethernet, switching, ARP, IPv4 local-delivery decisions, and ICMP ping.
 - The interactive simulator interface is implemented as a separate presentation adapter over engine commands, events/traces, and snapshots.
-- The interface provides the fixed topology, controls, event/static trace, MAC/ARP inspectors, configuration feedback, and reduced-motion/keyboard paths without duplicating protocol behavior.
-- No Supabase schema, authentication, persistence, evaluator, or real-lab infrastructure is required or changed by Milestones 3 or 4.
+- The first lesson, interactive experiment, guided troubleshooting lab, local evidence/completion rule, final assessment, and reset/retry path are implemented without duplicating protocol behavior.
+- No Supabase schema, authentication, persistence, evaluator, or real-lab infrastructure is required or changed by Milestones 3–5.
 
-Next planned stage is Milestone 5: the first complete learning experience and troubleshooting lab. Still requiring separate approval before the corresponding later work:
+Next planned stage is Milestone 6: learner persistence and MVP hardening. Still requiring separate approval before the corresponding later work:
 
-- Confirm the exact two-PC/switch first lab fault and assessment.
-- Confirm `/en/...` locale URLs from the first implementation.
-- Confirm the version-controlled glossary/source-ledger workflow.
+- Confirm the minimal authentication and private progress experience.
+- Confirm the versioned saved-workspace, submission, and trusted evaluator boundaries.
 - Confirm the proposed minimal MVP database and deferred tables in `DATABASE.md`.
 - Confirm the trusted evaluator placement: Vercel route first, Edge Function only if required by limits.
 - Confirm the inspected Supabase `NETLAB` project and its plan/region.

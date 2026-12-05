@@ -22,6 +22,7 @@ import {
   type NetworkSimulation,
   type RuntimeSnapshot,
   type SimulationEvent,
+  type TopologyInput,
 } from "@netlab/network-engine";
 
 import {
@@ -58,13 +59,32 @@ type Feedback = {
 
 type PingSource = string;
 
-function createInstance(): SimulatorInstance {
-  const result = createNetworkSimulation(createDefaultTopology());
+export interface NetworkSimulatorProps {
+  readonly initialTopology?: TopologyInput;
+  readonly embedded?: boolean;
+  readonly eyebrow?: string;
+  readonly title?: string;
+  readonly description?: string;
+  readonly onRuntimeChange?: (
+    snapshot: RuntimeSnapshot,
+    events: readonly SimulationEvent[],
+  ) => void;
+}
+
+function createInstance(topology: TopologyInput): SimulatorInstance {
+  const result = createNetworkSimulation(topology);
   return result.ok ? { simulation: result.value } : { error: result.error };
 }
 
-export function NetworkSimulator() {
-  const [instance] = useState<SimulatorInstance>(createInstance);
+export function NetworkSimulator({
+  initialTopology = createDefaultTopology(),
+  embedded = false,
+  eyebrow = "Milestone 4 · interactive simulator",
+  title = "See the first ping unfold.",
+  description = "Configure two PCs, send a real engine-backed ping, and inspect every causal step from ARP broadcast to ICMP reply. The canvas presents the engine; it does not simulate a second network.",
+  onRuntimeChange,
+}: NetworkSimulatorProps = {}) {
+  const [instance] = useState<SimulatorInstance>(() => createInstance(initialTopology));
 
   if (!instance.simulation) {
     return (
@@ -94,10 +114,36 @@ export function NetworkSimulator() {
     );
   }
 
-  return <SimulatorWorkspace simulation={instance.simulation} />;
+  return (
+    <SimulatorWorkspace
+      description={description}
+      embedded={embedded}
+      eyebrow={eyebrow}
+      onRuntimeChange={onRuntimeChange}
+      simulation={instance.simulation}
+      title={title}
+    />
+  );
 }
 
-function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimulation }) {
+function SimulatorWorkspace({
+  simulation,
+  embedded,
+  eyebrow,
+  title,
+  description,
+  onRuntimeChange,
+}: {
+  readonly simulation: NetworkSimulation;
+  readonly embedded: boolean;
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly description: string;
+  readonly onRuntimeChange?: (
+    snapshot: RuntimeSnapshot,
+    events: readonly SimulationEvent[],
+  ) => void;
+}) {
   const [snapshot, setSnapshot] = useState<RuntimeSnapshot>(() => simulation.snapshot());
   const [events, setEvents] = useState<readonly SimulationEvent[]>(() => simulation.trace().events);
   const [selectedDeviceId, setSelectedDeviceId] = useState("pc-a");
@@ -148,6 +194,7 @@ function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimula
       const nextEvents = simulation.trace().events;
       setSnapshot(nextSnapshot);
       setEvents(nextEvents);
+      onRuntimeChange?.(nextSnapshot, nextEvents);
       if (selectLatest) {
         const latest = nextEvents.at(-1);
         if (latest) {
@@ -156,7 +203,7 @@ function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimula
       }
       return { nextSnapshot, nextEvents };
     },
-    [simulation],
+    [onRuntimeChange, simulation],
   );
 
   const finishPlaybackIfIdle = useCallback(
@@ -252,9 +299,11 @@ function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimula
     pausePlayback();
     simulation.reset();
     const nextSnapshot = simulation.snapshot();
+    const nextEvents = simulation.trace().events;
     setSnapshot(nextSnapshot);
-    setEvents(simulation.trace().events);
+    setEvents(nextEvents);
     setDrafts(draftsFromSnapshot(nextSnapshot));
+    onRuntimeChange?.(nextSnapshot, nextEvents);
     setSelectedEventId(undefined);
     setSelectedDeviceId("pc-a");
     setPingSource("pc-a");
@@ -264,7 +313,7 @@ function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimula
       message:
         "The topology, switch table, ARP caches, and event trace are back to their initial state.",
     });
-  }, [pausePlayback, simulation]);
+  }, [onRuntimeChange, pausePlayback, simulation]);
 
   const handleDraftChange = useCallback((pcId: string, field: PcDraftField, value: string) => {
     setDrafts((current) => {
@@ -374,24 +423,22 @@ function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimula
     startPlayback();
   };
 
+  const Root = embedded ? "section" : "main";
+
   return (
-    <main className="min-h-screen py-10 sm:py-14">
+    <Root className={embedded ? "space-y-6" : "min-h-screen py-10 sm:py-14"}>
       <Container>
         <header className="max-w-4xl">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>Milestone 4 · interactive simulator</Badge>
+            <Badge>{eyebrow}</Badge>
             <Badge className="border-primary/25 bg-primary/[0.08] text-primary">
               Local deterministic engine
             </Badge>
           </div>
           <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-foreground sm:text-6xl">
-            See the first ping unfold.
+            {title}
           </h1>
-          <p className="mt-5 max-w-3xl text-base leading-8 text-muted sm:text-lg">
-            Configure two PCs, send a real engine-backed ping, and inspect every causal step from
-            ARP broadcast to ICMP reply. The canvas presents the engine; it does not simulate a
-            second network.
-          </p>
+          <p className="mt-5 max-w-3xl text-base leading-8 text-muted sm:text-lg">{description}</p>
         </header>
 
         <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,0.75fr)]">
@@ -602,6 +649,6 @@ function SimulatorWorkspace({ simulation }: { readonly simulation: NetworkSimula
           comes from the framework-independent engine.
         </p>
       </Container>
-    </main>
+    </Root>
   );
 }

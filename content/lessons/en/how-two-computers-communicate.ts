@@ -8,6 +8,14 @@ export interface KnowledgeCheckData {
   feedback: readonly string[];
 }
 
+export interface FinalAssessmentQuestionData {
+  id: string;
+  prompt: string;
+  options: readonly string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface LessonSectionData {
   id: string;
   number: string;
@@ -27,28 +35,85 @@ export interface LessonSectionData {
 }
 
 export interface LessonData {
+  conceptKey: string;
+  locale: "en";
+  contentVersion: string;
   slug: string;
   title: string;
   eyebrow: string;
   description: string;
   estimatedMinutes: number;
+  prerequisites: readonly string[];
   objectives: readonly string[];
+  nextStep: {
+    readonly title: string;
+    readonly description: string;
+    readonly href: string;
+  };
+  finalAssessment: readonly FinalAssessmentQuestionData[];
   sections: readonly LessonSectionData[];
 }
 
 export const communicationLesson: LessonData = {
+  conceptKey: "lan.two-pcs-through-ethernet-switch",
+  locale: "en",
+  contentVersion: "1.0.0",
   slug: "how-do-two-computers-communicate",
   title: "How Do Two Computers Communicate on the Same Network?",
   eyebrow: "Lesson 01 · LAN fundamentals",
   description:
     "Follow one message from PC A to PC B. You will see how Ethernet, MAC addresses, a switch, ARP, IPv4, and ICMP fit together on one local network.",
-  estimatedMinutes: 18,
+  estimatedMinutes: 30,
+  prerequisites: [
+    "A basic idea that computers exchange data over a network.",
+    "No prior knowledge of MAC addresses, ARP, or ICMP is required.",
+  ],
   objectives: [
     "Describe what a local area network is and identify the job of each device.",
     "Explain how Ethernet frames use source and destination MAC addresses.",
     "Predict how a switch learns MAC addresses and forwards frames.",
     "Explain when ARP resolves a local IPv4 destination before a ping, and how a later ping can reuse cached information.",
     "Use a simple layer-by-layer checklist when a ping does not work.",
+  ],
+  nextStep: {
+    title: "Repair a real IPv4 fault",
+    description:
+      "Use the evidence from the lesson in a guided two-PC troubleshooting lab. Fix the configuration, verify the ping, and practise the same investigation again after reset.",
+    href: "/labs/two-pc-switch-troubleshooting/",
+  },
+  finalAssessment: [
+    {
+      id: "switch-address",
+      prompt: "Which address does the switch use for its normal Ethernet forwarding lookup?",
+      options: ["Destination MAC", "Destination website name", "Subnet mask only"],
+      correctIndex: 0,
+      explanation:
+        "A switch learns source MAC addresses on ingress and uses the destination MAC to choose an egress port.",
+    },
+    {
+      id: "arp-purpose",
+      prompt: "Why does PC A send ARP before the first local ping when its cache is empty?",
+      options: [
+        "To discover PC B's local MAC address from its IPv4 address",
+        "To ask a router to choose an Internet route",
+        "To open a TCP connection before ICMP",
+      ],
+      correctIndex: 0,
+      explanation:
+        "ARP resolves a local IPv4 address to a MAC address so the IPv4 packet can be carried in an Ethernet frame.",
+    },
+    {
+      id: "fault-reason",
+      prompt: "Why does PC B's 192.168.20.20/24 address fail against PC A's 192.168.10.10/24 here?",
+      options: [
+        "They appear on different IPv4 networks and this topology has no gateway",
+        "The switch needs a DNS server before it can learn a MAC",
+        "ICMP requires a TCP handshake first",
+      ],
+      correctIndex: 0,
+      explanation:
+        "With /24 masks, the addresses are in different networks. The fixed two-PC topology has no router or gateway for that remote decision.",
+    },
   ],
   sections: [
     {

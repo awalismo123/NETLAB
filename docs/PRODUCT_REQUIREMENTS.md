@@ -1,8 +1,8 @@
 # NETLAB Product Requirements
 
-**Status:** Approved baseline; Milestones 3 and 4 implemented; complete product MVP remains in later stages
+**Status:** Approved baseline; Milestones 3, 4, and 5 implemented; learner persistence and complete product MVP remain in later stages
 **Date:** 2026-11-28
-**Decision gate:** The fixed two-PC/one-switch engine and Milestone 4 interactive simulator interface are approved and implemented. The first complete learning experience is the next stage. Supabase schema, authentication, persistence, evaluator, and deployment still require their separate approvals.
+**Decision gate:** The fixed two-PC/one-switch engine, Milestone 4 interactive simulator interface, and Milestone 5 public learning experience are approved and implemented. Milestone 6 learner persistence and MVP hardening is next. Supabase schema, authentication, persistence, evaluator, and deployment still require their separate approvals.
 
 ## 1. Product summary
 
@@ -23,8 +23,9 @@ The revised plan now commits to the following:
 - **MVP engine — approved and implemented:** exactly two PCs, one Ethernet switch, Ethernet interfaces, MAC addresses, Ethernet frames, MAC learning, broadcast/unicast forwarding, static IPv4 configuration, ARP request/reply, ICMP ping, deterministic events, snapshots, reset/step/run, and execution limits.
 - **Milestone 4 interface — implemented:** expose the existing engine through a fixed topology view, controls, event timeline, accessible trace, and MAC/ARP inspectors. The interface consumes engine facts and does not implement protocol behavior.
 - **Explicitly deferred from MVP:** routers, VLAN configuration, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, wireless, and all advanced protocol modules.
-- **First laboratory:** two computers communicating through a switch, including observable ARP and frame-forwarding behavior and at least one deliberate fault to troubleshoot.
-- **Learning architecture:** every important topic follows the full educational experience contract defined in Section 4.
+- **First laboratory — implemented in Milestone 5:** two computers communicating through a switch, including observable ARP and frame-forwarding behavior and a deliberate IPv4 fault to troubleshoot in the browser.
+- **Learning architecture — implemented for the first concept:** the lesson follows the full educational experience contract defined in Section 4, with local assessment and completion feedback.
+- **Persistence boundary:** Milestone 5 completion is a local educational result; trusted evaluator, authentication, saved progress, and official scoring remain Milestone 6 work.
 - **Language:** English (`en`) is the initial curriculum language. The content model is locale-aware from the beginning and can add Somali (`so`) without duplicating networking rules.
 - **External tooling:** browser simulation and real network emulation are separate products. GNS3, Containerlab, Packet Tracer, Wireshark, and similar infrastructure are future adapters only.
 - **Curriculum quality:** the curriculum will cover beginner through advanced networking, including CCNA-level material and professional ISP/telecommunications topics. Practical Networking's CCNA index is a primary planning reference: <https://www.practicalnetworking.net/index/ccna/>.
@@ -186,10 +187,10 @@ Priority meanings: **P0** is required for the first usable MVP, **P1** follows t
 | PRD-08 | P0 | The engine models MAC addresses, Ethernet frames, MAC address learning, broadcast forwarding, and known/unknown unicast forwarding. | The event trace shows the switch's learning and egress decisions. | Implemented and covered by unit/scenario tests |
 | PRD-09 | P0 | The engine models static IPv4 configuration, ARP request/reply, and ICMP ping between the two PCs. | A successful ping includes ARP and frame delivery; no direct scripted success path exists. | Implemented and covered by first/second-ping tests |
 | PRD-10 | P0 | The UI can play, pause, step, reset, and inspect simulation events and switch state. | Controls change real simulation state or explain why an action is unavailable. | Implemented in Milestone 4; covered by focused interaction tests |
-| PRD-11 | P0 | The first lab demonstrates the two PCs communicating through the switch and includes a deliberate configuration fault. | The learner fixes the fault using observable evidence and receives authoritative feedback. | Later learning/evaluator stage |
+| PRD-11 | P0 | The first lab demonstrates the two PCs communicating through the switch and includes a deliberate configuration fault. | The learner fixes the fault using observable evidence and receives engine-derived local completion feedback. | Implemented in Milestone 5; trusted evaluation remains deferred |
 | PRD-12 | P1 | Learners can construct larger or more varied topologies after the fixed MVP proves stable. | Topology-builder capability is added only with new engine rules, limits, and tests. | Deferred |
 
-The engine implementation is complete for PRD-07 through PRD-09, and the Milestone 4 interface implements PRD-10 over that engine. PRD-11 and PRD-12 remain later capabilities.
+The engine implementation is complete for PRD-07 through PRD-09, the Milestone 4 interface implements PRD-10 over that engine, and Milestone 5 implements the public browser-only PRD-11 learning loop. Trusted evaluation, persistence, and PRD-12 topology expansion remain later capabilities.
 
 Routers, VLAN configuration, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, and advanced protocols are not MVP capabilities and must not appear as implemented controls.
 
@@ -323,14 +324,20 @@ Milestone 3 did not include the simulator interface, React Flow controls, Web Wo
 - Keyboard selection, reduced-motion behavior, and an accessible static event trace are implemented and covered by focused interaction tests.
 - No router, VLAN, trunk, route, persistence, evaluator, authentication, Supabase change, or real network behavior was added.
 
-### 11.3 Remaining product MVP acceptance — not yet complete
+### 11.3 Milestone 5 first complete learning experience acceptance — complete
+
+- The public English lesson includes prerequisites, objectives, simple and technical explanations, analogy, inspectable diagrams with text captions, a paced engine-backed experiment, a practical lab, a troubleshooting challenge, a final assessment, a completion summary, and previous/next navigation.
+- The lesson explains the concept before presenting configuration controls and links directly to the existing simulator and guided lab.
+- The public lab starts with exactly two PCs and one switch, a deliberate PC B IPv4 fault, correct physical links, progressive hints, engine-derived failure evidence, repair controls, reset/retry, and local completion feedback.
+- Completion requires the expected IPv4 state and a successful PC A → PC B ICMP result from the actual engine snapshot and chronological trace.
+- The scenario definition is separate from UI presentation, and no router, VLAN, trunk, routing, persistence, authentication, Supabase change, trusted evaluator, or real network behavior was added.
+- Focused scenario and interaction tests cover the faulty start, failure, repair, required-direction success, reset, hint progression, and completion gating.
+
+### 11.4 Remaining product MVP acceptance — not yet complete
 
 The product MVP is complete only when the following later-stage criteria are also true:
 
-- A public English learning path contains at least one complete concept unit with all nine educational experience roles.
-- The unit explains the concept before showing configuration controls.
-- The first complete learning experience composes the existing lesson, simulator, and event/static trace into all nine educational roles.
-- The first lab demonstrates two computers communicating through that switch and includes a real broken configuration with reset and troubleshooting evidence.
+- A published learning path contains the complete concept unit with approved content metadata and review records.
 - No router, VLAN, trunk, static-routing, or advanced-protocol capability is presented as implemented.
 - Authenticated learners can track progress, save bounded two-PC workspaces, submit a lab, and read the resulting evaluation.
 - Public content, private student data, public lab definitions, hidden evaluation rules, submissions, and results have separate access boundaries.
