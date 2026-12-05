@@ -6,9 +6,9 @@ NETLAB is a public networking education platform. Build accurate learning experi
 
 ## Current implementation boundary
 
-The application foundation, Milestone 3 network engine, and Milestone 4 interactive simulator interface are complete. The engine contract below is implemented in `packages/network-engine`; the learner-facing interface at `/en/labs/network-simulator/` consumes that contract through typed commands, events, traces, and snapshots.
+The application foundation, Milestone 3 network engine, Milestone 4 interactive simulator interface, and Milestone 5 first complete learning experience are complete. The engine contract below is implemented in `packages/network-engine`; the learner-facing simulator at `/en/labs/network-simulator/` and guided lab at `/en/labs/two-pc-switch-troubleshooting/` consume that contract through typed commands, events, traces, and snapshots.
 
-React Flow is presentation only. The simulator keeps runtime state separate from visual nodes and edges, renders the engine's chronological events, and does not add a second protocol implementation. The next planned stage is Milestone 5: the first complete learning experience and troubleshooting lab. Do not move protocol behavior into React Flow or treat the current simulator as a persistence, evaluator, or real-network product.
+React Flow is presentation only. The simulator and lab keep runtime state separate from visual nodes and edges, render the engine's chronological events, and do not add a second protocol implementation. Milestone 6 learner persistence and MVP hardening remain deferred. Do not move protocol behavior into React Flow or treat local lab completion as persistence, trusted evaluation, or a real-network product.
 
 The approved and implemented engine contract is fixed to:
 
@@ -28,7 +28,13 @@ Milestone 4 now provides:
 - Read-only PC ARP-cache and switch MAC-table inspectors.
 - Chronological beginner/technical event explanations, accessible static trace, and reduced-motion behavior.
 
-The engine is separate from the simulator interface, authentication, persistence, trusted evaluation, and real network emulation. Routers, VLANs, trunking, routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, external tools, and real laboratory infrastructure are deferred.
+Milestone 5 now provides:
+
+- A prerequisite/objective-led lesson sequence with simple and technical explanations, analogies, static diagrams, a guided engine-backed experiment, practical lab link, troubleshooting instructions, final assessment, completion summary, and next-step navigation.
+- A public two-PC/switch troubleshooting scenario with a deliberately wrong PC B IPv4 address, progressive hints, engine-derived failure evidence, repair guidance, reset/retry behavior, and local completion only after the required PC A → PC B ping succeeds.
+- Scenario definitions separated from UI presentation in `content/labs/en/` and focused engine/model plus interaction tests.
+
+The engine is separate from the simulator interface, lesson presentation, authentication, persistence, trusted evaluation, and real network emulation. Routers, VLANs, trunking, routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, external tools, and real laboratory infrastructure are deferred.
 
 ## Stack and boundaries
 

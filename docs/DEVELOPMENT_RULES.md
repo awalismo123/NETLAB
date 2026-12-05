@@ -1,6 +1,6 @@
 # NETLAB Development Rules
 
-**Status:** Approved baseline; Milestones 3 and 4 implemented; Milestone 5 first complete learning experience next
+**Status:** Approved baseline; Milestones 3, 4, and 5 implemented; Milestone 6 learner persistence and MVP hardening next
 **Date:** 2026-11-28
 **Applies to:** Application code, simulation code, database changes, content, translations, tests, and operations.
 
@@ -18,13 +18,13 @@ These rules protect learner trust and keep NETLAB maintainable. They are stricte
 8. Do not add a paid service, analytics tracker, external lab infrastructure, or major dependency without an approved need and a cost/privacy review.
 9. Do not merge code that fails typecheck, lint, relevant tests, or the documented accessibility/error-state requirements.
 10. Work only on the session's current branch. Do not create or push a different branch.
-11. The Milestone 3 engine and Milestone 4 simulator interface may be maintained. Do not create or apply Supabase migrations, modify cloud resources, or deploy without the separate approval required for persistence and operations.
+11. The Milestone 3 engine, Milestone 4 simulator interface, and Milestone 5 public lesson/lab may be maintained. Do not create or apply Supabase migrations, modify cloud resources, or deploy without the separate approval required for persistence and operations.
 
 ## 2. Product scope guardrails
 
 ### MVP engine contract and current interface
 
-The Milestone 3 engine contract and Milestone 4 interface at `/en/labs/network-simulator/` are approved, implemented, and tested. The interface exposes engine commands, events/traces, and snapshots; it must not reimplement protocol behavior. The next planned stage is Milestone 5, the first complete learning experience and troubleshooting lab.
+The Milestone 3 engine contract, Milestone 4 interface at `/en/labs/network-simulator/`, and Milestone 5 lesson/lab at `/en/labs/two-pc-switch-troubleshooting/` are approved, implemented, and tested. The interface and lab expose engine commands, events/traces, and snapshots; they must not reimplement protocol behavior. The next planned stage is Milestone 6, learner persistence and MVP hardening.
 
 The first working simulator remains fixed to:
 
@@ -233,7 +233,7 @@ User-facing messages tell the learner what they can do next. Never swallow an er
 - **Integration:** repositories/use cases, worker messages, evaluator, serialization migrations, and submission/result permissions.
 - **End-to-end:** public concept journey, locale handling, auth/progress, save/load workspace, lab submit/retry, and unauthorized access.
 
-Critical paths require behavior assertions, not only snapshots or button-presence checks. Milestone 4 currently has focused interaction tests for sending a ping, causal event order, pause/step/run/reset, IPv4 validation feedback, device/event selection, keyboard activation, down-interface failure presentation, and no-gateway feedback. The React Flow host is mocked in those component tests; do not describe them as full browser, mobile, visual, or screen-reader coverage.
+Critical paths require behavior assertions, not only snapshots or button-presence checks. Milestones 4–5 have focused interaction and model tests for sending a ping, causal event order, pause/step/run/reset, IPv4 validation feedback, device/event selection, keyboard activation, down-interface and no-gateway failures, the faulty lab scenario, repair, required-direction success, reset, progressive hints, and completion gating. The React Flow host is mocked in those component tests; do not describe them as full browser, mobile, visual, or screen-reader coverage.
 
 ### Test hygiene
 
@@ -304,7 +304,7 @@ A feature is done only when all applicable items are true:
 
 ## 15. Approval-specific rules
 
-The fixed Milestone 3 engine and Milestone 4 simulator interface scopes are approved. The next permitted implementation stage is Milestone 5: the first complete learning experience and troubleshooting lab. Later capabilities remain gated:
+The fixed Milestone 3 engine, Milestone 4 simulator interface, and Milestone 5 public learning experience scopes are approved. The next permitted implementation stage is Milestone 6: learner persistence and MVP hardening. Later capabilities remain gated:
 
 - Do not create or apply Supabase migrations, modify Auth/RLS/Storage, create Edge Functions, or create other cloud resources without separate data/operations approval.
 - Do not deploy or purchase infrastructure.

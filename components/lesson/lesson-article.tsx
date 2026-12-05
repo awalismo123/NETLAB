@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpenCheck, Clock3, ListTree } from "lucide-react";
 
 import type { LessonData } from "@/content/lessons/en/how-two-computers-communicate";
+import { LessonJourney } from "@/components/lesson/lesson-journey";
 import { LessonSection } from "@/components/lesson/lesson-section";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -65,6 +66,29 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
                   </li>
                 ))}
               </ol>
+              <p className="mt-4 border-t border-border pt-4 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Practice and reflect
+              </p>
+              <div className="mt-2 grid gap-1">
+                <a
+                  className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  href="#experiment"
+                >
+                  Interactive experiment
+                </a>
+                <a
+                  className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  href="#lab"
+                >
+                  Troubleshooting lab
+                </a>
+                <a
+                  className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  href="#assessment"
+                >
+                  Final assessment
+                </a>
+              </div>
             </nav>
           </details>
 
@@ -88,6 +112,29 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
                 </li>
               ))}
             </ol>
+            <p className="mt-4 border-t border-border pt-4 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Practice and reflect
+            </p>
+            <div className="mt-2 grid gap-1">
+              <a
+                className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                href="#experiment"
+              >
+                Interactive experiment
+              </a>
+              <a
+                className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                href="#lab"
+              >
+                Troubleshooting lab
+              </a>
+              <a
+                className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                href="#assessment"
+              >
+                Final assessment
+              </a>
+            </div>
           </nav>
         </aside>
 
@@ -102,17 +149,40 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
               </h2>
             </CardHeader>
             <CardContent>
-              <ul className="grid gap-3 text-sm leading-7 text-muted sm:grid-cols-2">
-                {lesson.objectives.map((objective) => (
-                  <li className="flex gap-3" key={objective}>
-                    <span
-                      aria-hidden="true"
-                      className="mt-3 size-1.5 shrink-0 rounded-full bg-primary"
-                    />
-                    <span>{objective}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="grid gap-5 border-b border-border/70 pb-5 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
+                    Prerequisites
+                  </p>
+                  <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted">
+                    {lesson.prerequisites.map((prerequisite) => (
+                      <li className="flex gap-3" key={prerequisite}>
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
+                        />
+                        <span>{prerequisite}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                    Learning objectives
+                  </p>
+                  <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted">
+                    {lesson.objectives.map((objective) => (
+                      <li className="flex gap-3" key={objective}>
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
+                        />
+                        <span>{objective}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -133,6 +203,8 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
             <LessonSection key={section.id} section={section} />
           ))}
 
+          <LessonJourney finalAssessment={lesson.finalAssessment} locale={locale} />
+
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">
             <Link className={buttonVariants({ variant: "secondary" })} href={`/${locale}/courses/`}>
               <ArrowLeft aria-hidden="true" className="size-4" />
@@ -140,9 +212,9 @@ export function LessonArticle({ lesson, locale }: { lesson: LessonData; locale: 
             </Link>
             <Link
               className={buttonVariants({ variant: "accent" })}
-              href={`/${locale}/labs/network-simulator/`}
+              href={`/${locale}${lesson.nextStep.href}`}
             >
-              Open the live simulator <ArrowRight aria-hidden="true" className="size-4" />
+              {lesson.nextStep.title} <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
         </article>

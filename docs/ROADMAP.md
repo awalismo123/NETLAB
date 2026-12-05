@@ -1,8 +1,8 @@
 # NETLAB Implementation Roadmap
 
-**Status:** Milestones 3 and 4 complete; Milestone 5 first complete learning experience is next
+**Status:** Milestones 3, 4, and 5 complete; Milestone 6 learner persistence and MVP hardening is next
 **Date:** 2026-11-28
-**Approach:** Deliver the complete first learning loop around two PCs and one switch, then expand one tested networking capability and one complete educational experience at a time. The approved engine and its interactive interface are implemented; the next stage adds the complete concept/troubleshooting experience around them. Do not create migrations, modify Supabase, or provision resources without separate approval.
+**Approach:** Deliver the complete first learning loop around two PCs and one switch, then expand one tested networking capability and one complete educational experience at a time. The approved engine, interactive interface, lesson, and browser-only troubleshooting lab are implemented; the next stage is persistence and MVP hardening. Do not create migrations, modify Supabase, or provision resources without separate approval.
 
 ## 1. Roadmap principles
 
@@ -154,28 +154,26 @@
 - Unsupported deferred capabilities are omitted or clearly labeled rather than presented as controls.
 - Invalid configuration, down-interface/link, no-gateway, and bounded-execution outcomes remain visible as engine-derived feedback.
 
-### Phase 5 — First complete learning experience — next
+### Phase 5 — First complete learning experience — complete
 
-**Deliverables**
+**Delivered**
 
-- Public English concept page with the full educational sequence:
-  simple explanation, technical explanation, analogy, visual diagram, animation, interactive experiment, practical lab, troubleshooting challenge, and knowledge assessment.
-- Prerequisite/objective/next-step navigation.
-- Accessible text/event alternative for every visual/animated block.
-- First browser-only laboratory: two PCs connected through one switch using the completed engine and interface.
-- One deliberate fault, recommended default an incorrect IPv4 address or subnet mask.
-- Evidence-based troubleshooting feedback and reset/retry behavior.
-- Public lab definition separated from hidden evaluation rules.
+- `/en/lessons/how-do-two-computers-communicate/` now presents prerequisites, objectives, eight concept sections, static diagrams, section checks, an interactive first-ping experiment, a practical lab invitation, a final assessment, completion summary, and previous/next navigation.
+- The existing simulator is embedded for the experiment rather than replaced; it continues to consume the same deterministic engine.
+- `/en/labs/two-pc-switch-troubleshooting/` provides the guided public browser-only lab with a deliberately wrong PC B IPv4 address, progressive hints, engine-derived failure evidence, repair controls, reset/retry, and accessible completion feedback.
+- `content/labs/en/two-pc-switch-troubleshooting.ts` keeps the scenario and completion rules separate from React presentation.
+- Focused model and interaction tests cover the faulty start, no-gateway failure, repair, required-direction success, reset, completion gating, hints, and learner progression.
 
-**Exit criteria**
+**Exit criteria — met**
 
 - A learner understands the topic before seeing the configuration task.
 - A visitor can run the experiment without an account.
-- A student can diagnose and repair the fault using event/MAC/ARP evidence.
-- The evaluator checks the actual engine state and does not trust a client pass boolean.
+- A learner can diagnose and repair the fault using event/MAC/ARP evidence.
+- Local completion checks the actual engine snapshot and required PC A → PC B successful ping; it does not claim a trusted server score.
 - No GNS3, Containerlab, VM, container, or real network service is required.
+- No Supabase schema, authentication, persistence, evaluator, or cloud resource was added.
 
-### Phase 6 — Learner persistence and MVP hardening
+### Phase 6 — Learner persistence and MVP hardening — next
 
 **Deliverables**
 
@@ -277,21 +275,18 @@ Exact provider quotas change and must be verified against the selected plan befo
 | --- | --- |
 | G0: Engine baseline | Product requirements, architecture, fixed engine contract, curriculum/reference process, and locale approach — complete for Milestone 3 |
 | G1: Interactive interface | Fixed topology view, controls, accessible trace, engine adapter boundary, and no protocol logic in UI — complete for Milestone 4 |
-| G2: Publish first lab | Engine plus interface behavior, evaluator trust boundary, hidden-check protection, and content accuracy — next for Milestone 5 |
-| G3: Store learner data | Supabase project/plan/region, auth flow, RLS matrix/tests, privacy/retention, account deletion, and submission/result separation |
+| G2: Publish first lab | Engine plus interface behavior, public lab scenario, content accuracy, and explicit local-completion boundary — complete for Milestone 5 |
+| G3: Store learner data | Supabase project/plan/region, auth flow, RLS matrix/tests, privacy/retention, account deletion, and submission/result separation — next for Milestone 6 |
 | G4: Public MVP launch | Educational experience, accessibility, security, performance, operations, and support plan |
 | G5: Add routers/VLANs | Protocol-specific behavior, curriculum/lab design, test budget, and capacity |
 | G6: Add real-lab adapters | Threat model, infrastructure/cost approval, credentials, cleanup, and evidence contract |
 
-## 7. Exact next implementation steps after Milestone 4
+## 7. Exact next implementation steps after Milestone 5
 
-1. Keep the approved engine contract and the implemented simulator adapter as the source of truth; do not duplicate protocol behavior in the learning experience.
-2. Define the version-controlled content schema, English glossary, source-ledger format, and first complete concept fixture for Milestone 5.
-3. Compose the nine-role concept experience around the existing lesson and simulator: simple/technical explanation, analogy, visual, animation/static trace, experiment, lab, troubleshooting, and assessment.
-4. Build the first browser-only troubleshooting lab using the existing engine and interface; keep public lab data separate from future hidden checks.
-5. Add a trusted evaluator only after its submission/replay and hidden-check boundary is approved.
-6. Write/review minimal Supabase migrations locally/disposably only after separate data approval; add RLS tests before any application persistence.
-7. Add authentication, progress, saved workspaces, immutable submissions, evaluator-owned results, and critical end-to-end tests in the persistence stage.
-8. Run the MVP go/no-go checklist before any public launch.
+1. Preserve the approved engine, simulator adapter, lesson scenario definition, and local-completion evidence as the source of truth; do not duplicate protocol behavior in persistence or evaluator code.
+2. Obtain the separate data/operations approval for authentication, persistence, RLS, retention, and trusted evaluation before creating cloud changes.
+3. Design the minimal versioned workspace, submission, and evaluator boundaries without changing the public browser-only lab behavior.
+4. Add authentication, private progress, bounded saved workspaces, immutable submissions, evaluator-owned results, and critical end-to-end tests only in Milestone 6.
+5. Run the MVP go/no-go checklist before any public launch.
 
-No step above authorizes applying migrations, modifying Supabase, deploying, or adding deferred networking capabilities.
+No step above authorizes applying migrations, modifying Supabase, deploying, adding paid services, or adding deferred networking capabilities.

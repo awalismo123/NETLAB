@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FlaskConical, Network, ShieldAlert } from "lucide-react";
+import { ArrowRight, CheckCircle2, FlaskConical, Network, ShieldAlert, Wrench } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,15 +20,14 @@ export function LabsPage({ locale }: { readonly locale: Locale }) {
         <div className="max-w-4xl">
           <Badge>
             <FlaskConical aria-hidden="true" className="mr-2 size-3.5" />
-            Labs · Milestone 4
+            Labs · Milestone 5
           </Badge>
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-foreground sm:text-6xl">
             Make the first ping visible.
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-muted">
-            The first interactive lab is now available. Configure the two endpoints, send a ping,
-            and inspect the actual deterministic event trace instead of watching a scripted
-            animation.
+            Learn the first ping, experiment with the real engine, then repair a deliberate IPv4
+            fault using evidence from the timeline, ARP cache, and switch MAC table.
           </p>
         </div>
 
@@ -90,6 +89,33 @@ export function LabsPage({ locale }: { readonly locale: Locale }) {
                 </p>
               </div>
             </div>
+          </div>
+        </Card>
+
+        <Card className="mt-6 border-accent/25 bg-accent/[0.05]">
+          <div className="flex flex-col gap-6 p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-3xl">
+              <div className="flex items-center gap-3 text-accent">
+                <Wrench aria-hidden="true" className="size-5" />
+                <span className="text-xs font-bold uppercase tracking-[0.18em]">
+                  Guided troubleshooting
+                </span>
+              </div>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
+                Repair the first ping
+              </h2>
+              <p className="mt-4 text-sm leading-7 text-muted">
+                The physical links are correct, but PC B starts on the wrong IPv4 network. Inspect
+                the failure, repair the configuration, and complete the ping. Reset restores the
+                original fault so you can practise the investigation again.
+              </p>
+            </div>
+            <Link
+              className={buttonVariants({ variant: "accent", size: "lg" })}
+              href={`/${locale}/labs/two-pc-switch-troubleshooting/`}
+            >
+              Start troubleshooting lab <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
           </div>
         </Card>
       </Container>
