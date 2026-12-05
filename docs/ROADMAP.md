@@ -1,8 +1,8 @@
 # NETLAB Implementation Roadmap
 
-**Status:** Milestone 3 engine complete; Milestone 4 interactive interface is next
+**Status:** Milestones 3 and 4 complete; Milestone 5 first complete learning experience is next
 **Date:** 2026-11-28
-**Approach:** Deliver the complete first learning loop around two PCs and one switch, then expand one tested networking capability and one complete educational experience at a time. The approved engine is already implemented; the next stage builds its interface. Do not create migrations, modify Supabase, or provision resources without separate approval.
+**Approach:** Deliver the complete first learning loop around two PCs and one switch, then expand one tested networking capability and one complete educational experience at a time. The approved engine and its interactive interface are implemented; the next stage adds the complete concept/troubleshooting experience around them. Do not create migrations, modify Supabase, or provision resources without separate approval.
 
 ## 1. Roadmap principles
 
@@ -24,8 +24,8 @@
 | 1 | Foundation | Next.js workspace, design system, locale shell, tests, and application boundaries | Phase 0 — substantially complete |
 | 2 | Content and education foundation | Locale-aware content conventions, terminology/source process, and first English lesson foundation | Phase 1 — foundation exists; full experience remains later |
 | 3 | Two-PC/switch network engine | Implemented deterministic Ethernet/MAC/ARP/IPv4/ICMP engine with typed events, snapshots, limits, and tests | Phase 1 — complete |
-| 4 | Interactive simulator interface | Fixed topology view, controls, event timeline, accessible trace, and MAC/ARP inspectors using the existing engine | Phase 3 — next |
-| 5 | First complete learning experience | Public concept page with all nine experience roles and one two-PC/switch troubleshooting lab | Phases 2–4 |
+| 4 | Interactive simulator interface | Fixed topology view, controls, event timeline, accessible trace, and MAC/ARP inspectors using the existing engine | Phase 3 — complete |
+| 5 | First complete learning experience | Public concept page with all nine experience roles and one two-PC/switch troubleshooting lab | Phases 2–4 — next |
 | 6 | Learner persistence and MVP hardening | Auth, progress, saved work, submissions/results, RLS proof, accessibility, and deployment readiness | Phase 5 |
 | 7 | CCNA/LAN expansion | VLANs, trunking, routers, static routing, IPv6, and network services | MVP feedback and capacity |
 | 8 | Professional networking curriculum | Security, wireless, enterprise design, ISP, fiber, FTTH, GPON, OLT, ONT, and advanced troubleshooting | Phase 7 and topic-specific contracts |
@@ -106,11 +106,11 @@
 - ICMP echo request/reply over IPv4, local/remote decisions, no-gateway failures, and ping outcomes.
 - Deterministic virtual clock and queue, stable event IDs/order, read-only snapshots, `step`, `run`, `reset`, and resource limits.
 - Typed results/errors and validation-before-mutation for topology, values, frames, and commands.
-- Four Vitest files with twenty passing unit and scenario tests covering success, failure, ordering, limits, and immutability.
+- Four engine Vitest files with twenty-two passing unit and scenario tests covering success, failure, ordering, limits, immutability, and cloned error data.
 
-**Not delivered in this phase**
+**Still outside the engine phase**
 
-- The React Flow adapter, event timeline, play/pause controls, MAC/ARP inspector UI, Web Worker adapter, lab evaluator, persistence, authentication, Supabase changes, and deployment.
+- The lab evaluator, persistence, authentication, Supabase changes, and deployment. The React Flow adapter, event timeline, play/pause controls, and MAC/ARP inspector UI are delivered in Phase 4 but remain outside the engine package.
 - Routers, default gateways, static routing, VLANs, trunking, IPv6, DHCP, DNS, TCP/UDP, NAT/ACL, OSPF, wireless, optical models, or external tools.
 
 **Exit criteria — met**
@@ -122,13 +122,19 @@
 - Repeated identical runs produce the same canonical event sequence.
 - UI code contains no protocol decision logic because no UI owns protocol behavior.
 
-**Risks carried into the next stage**
+**Risks addressed by Phase 4**
 
-- Scope creep into general network emulation; continue enforcing the fixed topology validator.
-- Misleading animations; the future interface must render only emitted domain events.
-- Large traces freezing the browser; retain engine limits and add a worker only as an adapter if needed.
+- Scope creep into general network emulation; the simulator continues enforcing the fixed topology validator.
+- Misleading animations; the implemented interface renders only emitted domain events.
+- Large traces freezing the browser; engine limits remain in force and a worker may be added only as an adapter if needed.
 
-### Phase 4 — Interactive simulator interface — next
+### Phase 4 — Interactive simulator interface — complete
+
+**Delivered**
+
+- `/en/labs/network-simulator/` provides the fixed two-PC/switch simulator over the existing deterministic engine.
+- React Flow is a presentation/view model only; simulation state, commands, engine trace, and snapshots remain separate from visual nodes and edges.
+- Focused engine-adapter and component interaction tests cover ping, controls, configuration feedback, selection, and keyboard activation.
 
 **Deliverables**
 
@@ -139,15 +145,16 @@
 - Explicit unsupported/error/empty states for routers, VLANs, invalid commands, down links, no-gateway outcomes, and execution limits.
 - A future Web Worker boundary only if the interface needs it; the worker must call the same engine package.
 
-**Exit criteria**
+**Exit criteria — met**
 
 - A visitor can run the existing first-ping and second-ping demonstrations through controls and observe the real trace.
 - Step and reset expose the engine's actual virtual state rather than a decorative animation timeline.
 - The interface has keyboard operation, reduced-motion behavior, and text alternatives for visual events.
 - No React Flow node, edge, component, or browser timer implements Ethernet, ARP, IPv4, ICMP, or switch behavior.
 - Unsupported deferred capabilities are omitted or clearly labeled rather than presented as controls.
+- Invalid configuration, down-interface/link, no-gateway, and bounded-execution outcomes remain visible as engine-derived feedback.
 
-### Phase 5 — First complete learning experience
+### Phase 5 — First complete learning experience — next
 
 **Deliverables**
 
@@ -269,23 +276,22 @@ Exact provider quotas change and must be verified against the selected plan befo
 | Gate | Required approval |
 | --- | --- |
 | G0: Engine baseline | Product requirements, architecture, fixed engine contract, curriculum/reference process, and locale approach — complete for Milestone 3 |
-| G1: Interactive interface | Fixed topology view, controls, accessible trace, engine adapter boundary, and no protocol logic in UI |
-| G2: Publish first lab | Engine plus interface behavior, evaluator trust boundary, hidden-check protection, and content accuracy |
+| G1: Interactive interface | Fixed topology view, controls, accessible trace, engine adapter boundary, and no protocol logic in UI — complete for Milestone 4 |
+| G2: Publish first lab | Engine plus interface behavior, evaluator trust boundary, hidden-check protection, and content accuracy — next for Milestone 5 |
 | G3: Store learner data | Supabase project/plan/region, auth flow, RLS matrix/tests, privacy/retention, account deletion, and submission/result separation |
 | G4: Public MVP launch | Educational experience, accessibility, security, performance, operations, and support plan |
 | G5: Add routers/VLANs | Protocol-specific behavior, curriculum/lab design, test budget, and capacity |
 | G6: Add real-lab adapters | Threat model, infrastructure/cost approval, credentials, cleanup, and evidence contract |
 
-## 7. Exact next implementation steps after Milestone 3
+## 7. Exact next implementation steps after Milestone 4
 
-1. Keep the approved engine contract and tests as the source of truth; do not rewrite the engine for interface work.
-2. Build the fixed React Flow simulator view as a view model over `createNetworkSimulation`, `dispatch`, `step`, `run`, `snapshot`, and `reset`.
-3. Add accessible play/pause/step/run/reset controls, event timeline, static trace, frame/ARP/ICMP inspection, MAC-table and ARP-cache views, and explicit error/limit states.
-4. Add the version-controlled content schema, English glossary, source-ledger format, and first complete concept fixture as the education stage requires.
-5. Build the first browser-only troubleshooting lab using the existing engine and interface; keep public lab data separate from future hidden checks.
-6. Add a trusted evaluator only after its submission/replay and hidden-check boundary is approved.
-7. Write/review minimal Supabase migrations locally/disposably only after separate data approval; add RLS tests before any application persistence.
-8. Add authentication, progress, saved workspaces, immutable submissions, evaluator-owned results, and critical end-to-end tests in the persistence stage.
-9. Run the MVP go/no-go checklist before any public launch.
+1. Keep the approved engine contract and the implemented simulator adapter as the source of truth; do not duplicate protocol behavior in the learning experience.
+2. Define the version-controlled content schema, English glossary, source-ledger format, and first complete concept fixture for Milestone 5.
+3. Compose the nine-role concept experience around the existing lesson and simulator: simple/technical explanation, analogy, visual, animation/static trace, experiment, lab, troubleshooting, and assessment.
+4. Build the first browser-only troubleshooting lab using the existing engine and interface; keep public lab data separate from future hidden checks.
+5. Add a trusted evaluator only after its submission/replay and hidden-check boundary is approved.
+6. Write/review minimal Supabase migrations locally/disposably only after separate data approval; add RLS tests before any application persistence.
+7. Add authentication, progress, saved workspaces, immutable submissions, evaluator-owned results, and critical end-to-end tests in the persistence stage.
+8. Run the MVP go/no-go checklist before any public launch.
 
 No step above authorizes applying migrations, modifying Supabase, deploying, or adding deferred networking capabilities.

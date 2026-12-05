@@ -3,7 +3,7 @@
 **Status:** Approved and implemented — Milestone 3 complete
 **Date:** 2026-11-28
 **Purpose:** Record the truthful, deterministic, UI-independent engine implemented for two PCs communicating through one Ethernet switch.
-**Next stage:** Build the interactive simulator interface on top of this engine; do not duplicate protocol behavior in the UI.
+**Current interface:** Milestone 4 implements the interactive simulator interface on top of this engine; do not duplicate protocol behavior in the UI. **Next planned stage:** Milestone 5, the first complete learning experience and troubleshooting lab.
 
 ## 1. Engine boundary
 
@@ -19,7 +19,7 @@ PC A ── Ethernet link ── Switch ── Ethernet link ── PC B
 
 Both PCs are on the same modeled local broadcast domain. There is no router or default gateway in the MVP.
 
-Milestone 3 delivers the engine package, validation, protocol transitions, deterministic runtime, snapshots, and tests. It does not deliver the interactive simulator interface: there is no React Flow adapter, event timeline, browser control surface, Web Worker adapter, persistence, or Supabase integration yet. Those belong to later stages and must consume this engine rather than reimplement it.
+Milestone 3 delivered the engine package, validation, protocol transitions, deterministic runtime, snapshots, and tests. Milestone 4 now delivers the browser interface outside this package: `/en/labs/network-simulator/` provides a React Flow presentation, controls, chronological event/static trace, PC ARP-cache and switch MAC-table inspectors, and typed feedback by consuming this engine. The interface remains separate from the framework-independent package and does not reimplement protocol behavior. Web Worker execution, persistence, evaluator, authentication, and Supabase integration remain deferred.
 
 ## 2. MVP capabilities
 
@@ -116,7 +116,7 @@ packages/network-engine/
     └── value-validation.test.ts
 ```
 
-There is no evaluator, migration, serialization-version adapter, React Flow adapter, Web Worker adapter, or browser control module in Milestone 3. The package has no runtime dependency on React, Next.js, Supabase, the DOM, browser timers, uncontrolled randomness, or network access.
+There is no evaluator, migration, serialization-version adapter, Web Worker adapter, or browser control module inside the engine package. The Milestone 4 React Flow adapter and controls live in `components/simulator/` and import the package one way; they do not add protocol logic. The package has no runtime dependency on React, Next.js, Supabase, the DOM, browser timers, uncontrolled randomness, or network access.
 
 ## 6. Domain model
 
@@ -226,6 +226,11 @@ export interface RunOptions {
   readonly maxSteps?: number;
 }
 
+export interface EventTrace {
+  readonly events: readonly SimulationEvent[];
+  readonly lastError?: EngineError;
+}
+
 export interface SimulationRun {
   readonly finalState: Readonly<RuntimeSnapshot>;
   readonly events: readonly SimulationEvent[];
@@ -238,6 +243,7 @@ export interface NetworkSimulation {
   step(): Result<SimulationEvent | null, EngineError>;
   run(options?: RunOptions): Result<SimulationRun, EngineError>;
   snapshot(): Readonly<RuntimeSnapshot>;
+  trace(): Readonly<EventTrace>;
   reset(): void;
 }
 ```
@@ -309,19 +315,20 @@ Events are domain facts, not animation instructions. Milestone 3 emits the follo
 
 Each event includes an event ID, virtual time, stable sequence, actor, and safe summary, with optional cause/details and frame/message/port references. Full frame/message payloads remain in bounded runtime state rather than being placed in every event. A rejected command returns an `EngineError` and does not emit a `command.rejected` event.
 
-The interactive UI adapter is the next stage and will map these events to:
+The Milestone 4 interactive UI adapter maps these events to:
 
 - React Flow highlights on the fixed two-PC/switch diagram.
-- A step-by-step event timeline.
-- Ethernet/ARP/ICMP inspectors.
+- A step-by-step event timeline and selected-event inspector.
+- Beginner and technical explanations derived from event types and summaries.
 - Switch MAC table and PC ARP cache snapshots.
-- Accessible text summaries and a static trace view.
+- Accessible text summaries, keyboard-operable selection, and a static trace path.
+- Reduced-motion playback that keeps the same engine event order without animation.
 
-No adapter is implemented in Milestone 3. When added, it may choose how to animate an event, but it cannot invent an event or reorder facts in a way that changes the causal story.
+The adapter may choose how to present an event, but it cannot invent an event or reorder facts in a way that changes the causal story. It uses browser timers only to schedule calls to `step`; timers do not exist in or alter the engine.
 
-## 10. First laboratory evaluator (future; not implemented in Milestone 3)
+## 10. First laboratory evaluator (future; not implemented in Milestone 4)
 
-The engine supplies the deterministic behavior a first lab can use, but Milestone 3 does not implement a lab evaluator, hidden checks, submission replay, persistence, or result storage. The first lab has one safe public scenario:
+The engine supplies the deterministic behavior a first lab can use, but Milestone 4 does not implement a lab evaluator, hidden checks, submission replay, persistence, or result storage. The first lab has one safe public scenario:
 
 - Two PCs connected to one switch.
 - One deliberate IPv4 configuration fault, such as an incorrect address or subnet mask, selected during content design.
@@ -370,16 +377,18 @@ The engine must reject or stop on:
 
 The implemented defaults are 512 events, 512 virtual-time units, 1,500 payload bytes, 64 commands, and 512 queued work items. A limit result is a first-class `limit_exceeded` outcome with a user-safe explanation; it must not become a successful-looking animation.
 
-## 13. Milestone 3 tests and verification
+## 13. Milestones 3–4 tests and verification
 
-Milestone 3 currently has four Vitest files and twenty passing tests under `packages/network-engine/tests/`.
+Milestone 3 has four engine Vitest files and Milestone 4 adds focused adapter and component-interaction coverage. The current suite has six test files, including `components/simulator/simulator-model.test.ts` and `components/simulator/network-simulator.test.tsx`, with 31 passing tests.
 
-### Implemented unit and scenario coverage
+### Implemented unit, adapter, and interaction coverage
 
 - `value-validation.test.ts`: canonical MAC values, IPv4 and contiguous mask validation, same-subnet logic, canonical topology acceptance, duplicate/unknown-field and router/VLAN/extra-device rejection.
 - `switch.test.ts`: source-MAC learning, broadcast flooding, unknown-unicast flooding, known-unicast forwarding, ingress exclusion, down-link handling, malformed-frame rejection, and table immutability on invalid input.
 - `protocols.test.ts`: ARP request/reply construction, Ethernet frame construction, ICMP echo request/reply and IPv4 packet construction, and interface rejection of broadcast/zero MACs.
-- `simulation.test.ts`: first ping, second ping with ARP cache reuse, no-gateway failure, down interface/link failures, deterministic traces, step/run/reset, execution limits, and invalid-command immutability.
+- `simulation.test.ts`: first ping, second ping with ARP cache reuse, no-gateway failure, down interface/link failures, deterministic traces, step/run/reset, execution limits, invalid-command immutability, and cloned terminal errors.
+- `components/simulator/simulator-model.test.ts`: fixed topology mapping, event explanations, real event/link matching, and first/second-ping adapter facts.
+- `components/simulator/network-simulator.test.tsx`: sending a ping, causal timeline order, pause/step/run/reset, IPv4 validation feedback, device/event selection, keyboard activation, down-interface failure presentation, and no-gateway feedback. React Flow itself is mocked only as a canvas host in these interaction tests; full browser/mobile coverage is not claimed.
 
 The first-ping trace is causal and rule-driven: ARP request and broadcast flooding precede ARP reply/cache update, which precede ICMP echo request/reply and completion. The second ping emits `arp.cache_hit` without a second ARP request/reply.
 
@@ -388,6 +397,7 @@ The first-ping trace is causal and rule-driven: ARP request and broadcast floodi
 Run from the repository root:
 
 ```bash
+corepack pnpm install --frozen-lockfile
 corepack pnpm test
 corepack pnpm lint
 corepack pnpm typecheck
@@ -396,19 +406,19 @@ corepack pnpm build
 git diff --check
 ```
 
-At the Milestone 3 verification point, all six commands pass. The production build verifies the existing Next.js application; it does not mean the interactive simulator interface has been built.
+At the Milestone 4 verification point, the frozen install, test, lint, typecheck, format, production build, and diff checks pass. The React Flow interaction suite validates the controls and accessible selections with a mocked canvas host; it does not claim full browser, mobile, screen-reader, or visual-regression coverage.
 
-### Future coverage, not part of Milestone 3
+### Future coverage, not part of Milestone 4
 
 - Property/fuzz tests beyond the current bounded examples.
-- Worker message protocol round trips.
-- React Flow conversion and UI behavior tests.
+- Worker message protocol round trips and worker execution.
+- Full-browser/mobile/visual-regression and screen-reader audits.
 - Lab submission replay, evaluator, persistence, RLS, and end-to-end learner flows.
 - Serialization migrations and hidden-check leakage tests.
 
 ## 14. Performance and execution placement
 
-- Milestone 3 runs synchronously in framework-independent TypeScript tests and can be called by a future browser interface.
+- Milestone 3 runs synchronously in framework-independent TypeScript tests; the Milestone 4 browser interface calls the same engine synchronously from a client component.
 - No Web Worker adapter is implemented yet. A future worker must transport commands/events/snapshots without becoming a second protocol implementation.
 - A future authoritative evaluator may run on a server boundary with strict request limits; no evaluator route exists yet.
 - Traces and snapshots remain in memory until a bounded persistence requirement is approved.

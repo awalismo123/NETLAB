@@ -8,7 +8,7 @@ Framework-independent deterministic network engine for the approved fixed topolo
 PC A ── Ethernet link ── switch ── Ethernet link ── PC B
 ```
 
-The engine is the domain layer, not the simulator interface. It does not render React Flow, provide browser controls, persist state, connect to Supabase, call network APIs, or emulate a real network interface. Milestone 4 will build the interactive interface on top of this package without duplicating protocol behavior.
+The engine is the domain layer, not the simulator interface. It does not render React Flow, provide browser controls, persist state, connect to Supabase, call network APIs, or emulate a real network interface. Milestone 4 now provides the interactive interface on top of this package; the interface remains outside the engine and does not duplicate protocol behavior. Milestone 5 will add the first complete learning experience and troubleshooting lab around it.
 
 ## Supported behavior
 
@@ -58,6 +58,7 @@ The exported command union is:
 - `step()` — processes one scheduled work item and returns the emitted event, if any.
 - `run({ maxSteps? })` — drains the queue or returns `completed`, `stopped`, `limit_exceeded`, or `error`.
 - `snapshot()` — returns a read-only runtime snapshot containing topology, MAC table, ARP caches, ping results, virtual time, counts, pending work, and outcome.
+- `trace()` — returns the read-only event trace already emitted by the engine, including the command-acceptance event needed by UI adapters.
 - `reset()` — restores the validated initial topology and clears runtime state.
 
 Other exported constructors and helpers include `validateTopology`, `canonicalTopology`, `parseMacAddress`, `parseIPv4Address`, `parseSubnetMask`, `sameSubnet`, `createEthernetInterface`, `createEthernetFrame`, `validateEthernetFrame`, `EthernetSwitch`, ARP factories, and ICMP/IPv4 factories.

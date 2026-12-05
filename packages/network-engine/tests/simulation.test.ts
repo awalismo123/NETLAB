@@ -50,6 +50,19 @@ describe("two-PC/switch simulation", () => {
       expect.objectContaining({ source: "pc-a", destination: "192.168.10.20", status: "success" }),
     ]);
 
+    const arpRequest = run.events.find((event) => event.type === "arp.requested");
+    const arpReply = run.events.find((event) => event.type === "arp.replied");
+    const icmpRequest = run.events.find((event) => event.type === "icmp.echo_requested");
+    const icmpReply = run.events.find((event) => event.type === "icmp.echo_replied");
+    expect(arpRequest).toMatchObject({ messageId: expect.stringMatching(/^arp-/) });
+    expect(arpRequest?.frameId).toBeUndefined();
+    expect(arpReply).toMatchObject({ messageId: expect.stringMatching(/^arp-/) });
+    expect(arpReply?.frameId).toBeUndefined();
+    expect(icmpRequest).toMatchObject({ messageId: expect.stringMatching(/^icmp-/) });
+    expect(icmpRequest?.frameId).toBeUndefined();
+    expect(icmpReply).toMatchObject({ messageId: expect.stringMatching(/^icmp-/) });
+    expect(icmpReply?.frameId).toBeUndefined();
+
     const arpRequestIndex = types.indexOf("arp.requested");
     const arpReplyIndex = types.indexOf("arp.replied");
     const icmpRequestIndex = types.indexOf("icmp.echo_requested");
@@ -142,6 +155,44 @@ describe("two-PC/switch simulation", () => {
     const secondRun = valueOf(second.run());
     expect(firstRun.events).toEqual(secondRun.events);
     expect(firstRun.finalState).toEqual(secondRun.finalState);
+  });
+
+  it("exposes the emitted trace for read-only interface adapters", () => {
+    const simulation = createSimulation();
+    valueOf(
+      simulation.dispatch({ type: "send_ping", source: "pc-a", destination: "192.168.10.20" }),
+    );
+
+    expect(simulation.trace().events[0]?.type).toBe("command.accepted");
+    const firstTrace = simulation.trace();
+    valueOf(simulation.step());
+    expect(simulation.trace().events.length).toBeGreaterThan(firstTrace.events.length);
+    expect(firstTrace.events).toHaveLength(1);
+  });
+
+  it("clones terminal error details for trace and snapshot adapters", () => {
+    const simulation = createSimulation(createDefaultTopology(), {
+      maxEvents: 8,
+      maxVirtualTime: 100,
+      maxPayloadBytes: 1500,
+      maxCommands: 4,
+      maxQueuedEvents: 32,
+    });
+    valueOf(
+      simulation.dispatch({ type: "send_ping", source: "pc-a", destination: "192.168.10.20" }),
+    );
+    valueOf(simulation.run());
+
+    const trace = simulation.trace();
+    const details = trace.lastError?.details as
+      Record<string, string | number | boolean> | undefined;
+    if (!details) {
+      throw new Error("The bounded run should expose terminal error details.");
+    }
+    details.limit = "mutated outside the engine";
+
+    expect(simulation.trace().lastError?.details?.limit).toBe("maxEvents");
+    expect(simulation.snapshot().lastError?.details?.limit).toBe("maxEvents");
   });
 
   it("supports step-by-step execution and reset", () => {

@@ -8,7 +8,7 @@ import {
   type EngineError,
   type EngineErrorDetails,
 } from "./errors";
-import type { SimulationEvent, SimulationEventType } from "./events";
+import type { EventTrace, SimulationEvent, SimulationEventType } from "./events";
 import type {
   SimulationCommand,
   SimulationLimits,
@@ -161,6 +161,7 @@ export interface NetworkSimulation {
   step(): Result<SimulationEvent | null, EngineError>;
   run(options?: RunOptions): Result<SimulationRun, EngineError>;
   snapshot(): Readonly<RuntimeSnapshot>;
+  trace(): Readonly<EventTrace>;
   reset(): void;
 }
 
@@ -383,8 +384,15 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
       finalState: this.snapshot(),
       events: this.events.map(cloneEvent),
       outcome,
-      ...(this.lastError ? { error: this.lastError } : {}),
+      ...(this.lastError ? { error: cloneEngineError(this.lastError) } : {}),
     });
+  }
+
+  public trace(): Readonly<EventTrace> {
+    return {
+      events: this.events.map(cloneEvent),
+      ...(this.lastError ? { lastError: cloneEngineError(this.lastError) } : {}),
+    };
   }
 
   public snapshot(): Readonly<RuntimeSnapshot> {
@@ -407,7 +415,7 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
       eventCount: this.events.length,
       commandCount: this.commandCount,
       outcome: this.outcome,
-      ...(this.lastError ? { lastError: { ...this.lastError } } : {}),
+      ...(this.lastError ? { lastError: cloneEngineError(this.lastError) } : {}),
     };
   }
 
@@ -689,6 +697,7 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
       `${source.id} broadcast an ARP request for ${ping.destination}.`,
       "local_destination_without_cached_mac",
       { destination: ping.destination },
+      undefined,
       messageId,
     );
     const frameResult = createEthernetFrame(
@@ -749,6 +758,7 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
       `${source.id} sent an ICMP Echo Request to ${ping.destination}.`,
       "arp_resolution_complete",
       { destination: ping.destination },
+      undefined,
       messageId,
     );
     const frameResult = createEthernetFrame(
@@ -1061,6 +1071,7 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
         `${target.id} replied to the ARP request with its MAC address.`,
         "arp_request_received",
         { target: message.senderProtocolAddress },
+        undefined,
         replyMessageId,
       );
       const frameResult = createEthernetFrame(
@@ -1110,6 +1121,7 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
       `${target.id} cached ${message.senderProtocolAddress} → ${message.senderHardwareAddress}.`,
       "arp_reply_received",
       { address: message.senderProtocolAddress, expiresAt: this.clock.now() + ARP_CACHE_TTL },
+      undefined,
       message.messageId,
     );
     return this.schedule(
@@ -1148,6 +1160,7 @@ class DeterministicNetworkSimulation implements NetworkSimulation {
         `${target.id} generated an ICMP Echo Reply.`,
         "echo_request_received",
         { destination: packet.sourceAddress },
+        undefined,
         replyMessageId,
       );
       const frameResult = createEthernetFrame(
@@ -1465,6 +1478,10 @@ function clonePc(pc: PcRuntime): MutablePc {
 
 function cloneEvent(event: SimulationEvent): SimulationEvent {
   return { ...event, ...(event.details ? { details: { ...event.details } } : {}) };
+}
+
+function cloneEngineError(error: EngineError): EngineError {
+  return { ...error, ...(error.details ? { details: { ...error.details } } : {}) };
 }
 
 function hasOnlyPatchKeys(patch: PcConfigurationPatch): boolean {
