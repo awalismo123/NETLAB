@@ -59,6 +59,13 @@ describe("simulator presentation adapter", () => {
     const entered = run.value.events.find((event) => event.type === "frame.entered_switch");
     expect(entered).toBeDefined();
     expect(eventTouchesLink(entered!, ethernetLink!)).toBe(true);
+
+    const flood = run.value.events.find((event) => event.type === "frame.flooded");
+    const otherLink = simulation.snapshot().topology.links.find((link) => link.pcId === "pc-b");
+    expect(flood).toBeDefined();
+    expect(otherLink).toBeDefined();
+    expect(eventTouchesLink(flood!, ethernetLink!)).toBe(false);
+    expect(eventTouchesLink(flood!, otherLink!)).toBe(true);
   });
 
   it("keeps the second-ping cache-hit explanation tied to the engine trace", () => {

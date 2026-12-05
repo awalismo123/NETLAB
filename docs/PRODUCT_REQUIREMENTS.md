@@ -1,8 +1,8 @@
 # NETLAB Product Requirements
 
-**Status:** Approved baseline; Milestone 3 network engine implemented; simulator interface and product MVP remain in later stages
+**Status:** Approved baseline; Milestones 3 and 4 implemented; complete product MVP remains in later stages
 **Date:** 2026-11-28
-**Decision gate:** The fixed two-PC/one-switch engine scope is approved and implemented. The interactive simulator interface is the next stage. Supabase schema, authentication, persistence, evaluator, and deployment still require their separate approvals.
+**Decision gate:** The fixed two-PC/one-switch engine and Milestone 4 interactive simulator interface are approved and implemented. The first complete learning experience is the next stage. Supabase schema, authentication, persistence, evaluator, and deployment still require their separate approvals.
 
 ## 1. Product summary
 
@@ -14,14 +14,14 @@ NETLAB is not only an article library. Every important topic must lead the learn
 Understand → observe → experiment → configure → troubleshoot → assess → reflect
 ```
 
-The first working product slice is deliberately narrow: two PCs communicating through one Ethernet switch. The deterministic engine for this slice is implemented and tested in Milestone 3. The interactive simulator interface and complete learner workflow remain later stages; the product still does not pretend to be a general network emulator.
+The first working product slice is deliberately narrow: two PCs communicating through one Ethernet switch. The deterministic engine for this slice is implemented and tested in Milestone 3, and the interactive simulator interface is implemented in Milestone 4. The complete learner workflow remains a later stage; the product still does not pretend to be a general network emulator.
 
 ## 2. Decisions incorporated from review
 
 The revised plan now commits to the following:
 
 - **MVP engine — approved and implemented:** exactly two PCs, one Ethernet switch, Ethernet interfaces, MAC addresses, Ethernet frames, MAC learning, broadcast/unicast forwarding, static IPv4 configuration, ARP request/reply, ICMP ping, deterministic events, snapshots, reset/step/run, and execution limits.
-- **Next interface stage:** expose the existing engine through a fixed topology view, controls, event timeline, accessible trace, and MAC/ARP inspectors. The interface must consume engine facts and must not implement protocol behavior.
+- **Milestone 4 interface — implemented:** expose the existing engine through a fixed topology view, controls, event timeline, accessible trace, and MAC/ARP inspectors. The interface consumes engine facts and does not implement protocol behavior.
 - **Explicitly deferred from MVP:** routers, VLAN configuration, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, wireless, and all advanced protocol modules.
 - **First laboratory:** two computers communicating through a switch, including observable ARP and frame-forwarding behavior and at least one deliberate fault to troubleshoot.
 - **Learning architecture:** every important topic follows the full educational experience contract defined in Section 4.
@@ -182,14 +182,14 @@ Priority meanings: **P0** is required for the first usable MVP, **P1** follows t
 
 | ID | Priority | Requirement | Acceptance signal | Current status |
 | --- | --- | --- | --- | --- |
-| PRD-07 | P0 | The learner opens a fixed topology containing exactly two PCs, one Ethernet switch, one Ethernet interface per connection, and links from each PC to the switch. | The MVP cannot add a router, second switch, VLAN, trunk, or arbitrary device type. | Engine topology validation implemented; learner-facing interface is next stage |
+| PRD-07 | P0 | The learner opens a fixed topology containing exactly two PCs, one Ethernet switch, one Ethernet interface per connection, and links from each PC to the switch. | The MVP cannot add a router, second switch, VLAN, trunk, or arbitrary device type. | Engine validation and Milestone 4 learner-facing interface implemented |
 | PRD-08 | P0 | The engine models MAC addresses, Ethernet frames, MAC address learning, broadcast forwarding, and known/unknown unicast forwarding. | The event trace shows the switch's learning and egress decisions. | Implemented and covered by unit/scenario tests |
 | PRD-09 | P0 | The engine models static IPv4 configuration, ARP request/reply, and ICMP ping between the two PCs. | A successful ping includes ARP and frame delivery; no direct scripted success path exists. | Implemented and covered by first/second-ping tests |
-| PRD-10 | P0 | The UI can play, pause, step, reset, and inspect simulation events and switch state. | Controls change real simulation state or explain why an action is unavailable. | Next: interactive simulator interface using the existing engine |
+| PRD-10 | P0 | The UI can play, pause, step, reset, and inspect simulation events and switch state. | Controls change real simulation state or explain why an action is unavailable. | Implemented in Milestone 4; covered by focused interaction tests |
 | PRD-11 | P0 | The first lab demonstrates the two PCs communicating through the switch and includes a deliberate configuration fault. | The learner fixes the fault using observable evidence and receives authoritative feedback. | Later learning/evaluator stage |
 | PRD-12 | P1 | Learners can construct larger or more varied topologies after the fixed MVP proves stable. | Topology-builder capability is added only with new engine rules, limits, and tests. | Deferred |
 
-The engine implementation is complete for PRD-07 through PRD-09. PRD-10 is deliberately not claimed as implemented until the simulator interface exists; PRD-11 and PRD-12 remain later capabilities.
+The engine implementation is complete for PRD-07 through PRD-09, and the Milestone 4 interface implements PRD-10 over that engine. PRD-11 and PRD-12 remain later capabilities.
 
 Routers, VLAN configuration, trunking, static routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, and advanced protocols are not MVP capabilities and must not appear as implemented controls.
 
@@ -310,18 +310,26 @@ The deterministic engine milestone is complete because all of the following are 
 - Wrong-network, no-gateway, malformed-frame, duplicate-address, down-interface, missing-link, invalid-command, and resource-limit paths are bounded and explainable.
 - The engine provides deterministic virtual time, stable event ordering/IDs, read-only snapshots, `step`, `run`, `reset`, typed results/errors, and execution limits.
 - The engine rejects routers, gateways, routes, VLANs, trunks, extra devices, extra links, and unknown topology fields.
-- Four Vitest files and twenty tests cover the implemented value, switch, protocol, runtime, failure, ordering, limit, and immutability behavior.
+- Four engine Vitest files and twenty-two tests cover the implemented value, switch, protocol, runtime, failure, ordering, limit, immutability, and cloned-error behavior.
 
-This completion does not include the simulator interface, React Flow controls, Web Worker adapter, persistence, authentication, Supabase, evaluator, or deployment.
+Milestone 3 did not include the simulator interface, React Flow controls, Web Worker adapter, persistence, authentication, Supabase, evaluator, or deployment. The simulator interface is delivered separately in Milestone 4.
 
-### 11.2 Remaining product MVP acceptance — not yet complete
+### 11.2 Milestone 4 simulator interface acceptance — complete
+
+- The interface exposes exactly two PCs, one Ethernet switch, and two visible links through the existing engine.
+- Static IPv4/subnet configuration, ping, step, run/continue, pause, and reset call the engine rather than a second protocol path.
+- The timeline preserves engine event order and presents only engine-derived frame, ARP, MAC, IPv4, ICMP, completion, failure, and limit facts.
+- PC ARP caches and the switch MAC table are read-only snapshot views.
+- Keyboard selection, reduced-motion behavior, and an accessible static event trace are implemented and covered by focused interaction tests.
+- No router, VLAN, trunk, route, persistence, evaluator, authentication, Supabase change, or real network behavior was added.
+
+### 11.3 Remaining product MVP acceptance — not yet complete
 
 The product MVP is complete only when the following later-stage criteria are also true:
 
 - A public English learning path contains at least one complete concept unit with all nine educational experience roles.
 - The unit explains the concept before showing configuration controls.
-- The interactive simulator interface exposes exactly two PCs and one Ethernet switch through the existing engine.
-- The interface provides real play/pause/step/run/reset, event inspection, accessible trace output, and MAC/ARP state views.
+- The first complete learning experience composes the existing lesson, simulator, and event/static trace into all nine educational roles.
 - The first lab demonstrates two computers communicating through that switch and includes a real broken configuration with reset and troubleshooting evidence.
 - No router, VLAN, trunk, static-routing, or advanced-protocol capability is presented as implemented.
 - Authenticated learners can track progress, save bounded two-PC workspaces, submit a lab, and read the resulting evaluation.

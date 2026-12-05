@@ -8,7 +8,7 @@ Framework-independent deterministic network engine for the approved fixed topolo
 PC A ── Ethernet link ── switch ── Ethernet link ── PC B
 ```
 
-The engine is the domain layer, not the simulator interface. It does not render React Flow, provide browser controls, persist state, connect to Supabase, call network APIs, or emulate a real network interface. Milestone 4 will build the interactive interface on top of this package without duplicating protocol behavior.
+The engine is the domain layer, not the simulator interface. It does not render React Flow, provide browser controls, persist state, connect to Supabase, call network APIs, or emulate a real network interface. Milestone 4 now provides the interactive interface on top of this package; the interface remains outside the engine and does not duplicate protocol behavior. Milestone 5 will add the first complete learning experience and troubleshooting lab around it.
 
 ## Supported behavior
 

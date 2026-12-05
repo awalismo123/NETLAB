@@ -6,9 +6,9 @@ NETLAB is a public networking education platform. Build accurate learning experi
 
 ## Current implementation boundary
 
-The application foundation and Milestone 3 network engine are complete. The engine contract below is approved and implemented in `packages/network-engine`; it is not a placeholder for future work.
+The application foundation, Milestone 3 network engine, and Milestone 4 interactive simulator interface are complete. The engine contract below is implemented in `packages/network-engine`; the learner-facing interface at `/en/labs/network-simulator/` consumes that contract through typed commands, events, traces, and snapshots.
 
-The next stage is Milestone 4: an interactive simulator interface that consumes engine commands, events, and snapshots. The interface is not implemented yet. Do not move protocol behavior into React Flow, add a second protocol implementation, or treat the current lesson shell as a simulator.
+React Flow is presentation only. The simulator keeps runtime state separate from visual nodes and edges, renders the engine's chronological events, and does not add a second protocol implementation. The next planned stage is Milestone 5: the first complete learning experience and troubleshooting lab. Do not move protocol behavior into React Flow or treat the current simulator as a persistence, evaluator, or real-network product.
 
 The approved and implemented engine contract is fixed to:
 
@@ -20,6 +20,13 @@ The approved and implemented engine contract is fixed to:
 - Broadcast, unknown-unicast, and known-unicast forwarding.
 - Static IPv4 configuration, ARP request/reply, and ICMP ping.
 - Deterministic virtual execution, event traces, snapshots, reset, stepping, and resource limits.
+
+Milestone 4 now provides:
+
+- A fixed React Flow view of exactly two PCs, one Ethernet switch, and two links.
+- Static IPv4/subnet configuration, ping, step, run/continue, pause, reset, and typed feedback.
+- Read-only PC ARP-cache and switch MAC-table inspectors.
+- Chronological beginner/technical event explanations, accessible static trace, and reduced-motion behavior.
 
 The engine is separate from the simulator interface, authentication, persistence, trusted evaluation, and real network emulation. Routers, VLANs, trunking, routing, IPv6, DHCP, DNS, TCP/UDP, NAT, ACLs, OSPF, external tools, and real laboratory infrastructure are deferred.
 

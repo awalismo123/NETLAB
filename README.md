@@ -4,20 +4,23 @@ NETLAB is a public interactive networking education platform. The project is bei
 
 ## Current stage
 
-**Milestone 3 is complete: the deterministic two-PC/switch network engine is implemented and tested.** The repository is now preparing for Milestone 4, the interactive simulator interface that will consume the existing engine.
+**Milestones 3 and 4 are complete:** the deterministic two-PC/switch network engine is implemented and tested, and the interactive simulator interface consumes it at `/en/labs/network-simulator/`. **Milestone 5 is next:** the first complete learning experience and troubleshooting lab.
 
 - Next.js App Router with TypeScript strict mode
 - Tailwind CSS and shadcn/ui-compatible component conventions
-- React Flow visual foundation for the future topology workspace
+- React Flow fixed topology presentation for the simulator
 - English locale route at `/en/`
 - Responsive public application shell and landing page
 - First complete educational lesson at `/en/lessons/how-do-two-computers-communicate/`
 - Framework-independent deterministic engine in `packages/network-engine`
-- Automated engine unit and scenario tests
-- Placeholder routes for courses, learning paths, and labs
-- Accessible loading, error, and interactive knowledge-check states
+- Engine-backed simulator controls, event timeline, ARP/MAC inspectors, and accessible static trace
+- Automated engine and focused simulator interaction tests
+- Placeholder routes for courses and learning paths; the labs route links to the implemented simulator
+- Accessible loading, error, empty, validation, keyboard, and reduced-motion states
 
-The engine is implemented; the interactive simulator interface, authentication, Supabase schema, course management, trusted evaluator, and real network emulation are intentionally deferred to later stages.
+The simulator is presentation-only and does not duplicate protocol behavior. Authentication, Supabase schema/migrations, persistence, course management, trusted evaluator, scoring, and real network emulation remain intentionally deferred. Routers, VLANs, trunks, routing, IPv6, DHCP, DNS, TCP/UDP, and other deferred capabilities remain out of scope.
+
+The first complete concept/troubleshooting experience, hidden evaluation, persistence, and learner accounts belong to Milestone 5 and later approved stages—not this review pass.
 
 ## Prerequisites
 

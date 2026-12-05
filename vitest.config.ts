@@ -9,7 +9,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["packages/network-engine/tests/**/*.test.ts", "components/simulator/**/*.test.ts"],
+    include: [
+      "packages/network-engine/tests/**/*.test.ts",
+      "components/simulator/**/*.test.{ts,tsx}",
+    ],
     reporters: ["default"],
   },
 });

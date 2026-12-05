@@ -132,7 +132,12 @@ function buildNodes(
       device.type === "pc"
         ? device.adminState === "down" ||
           snapshot.topology.links.find((link) => link.pcId === device.id)?.state === "down"
-        : device.ports.every((port) => port.adminState === "down");
+        : device.ports.every((port) => {
+            const link = snapshot.topology.links.find(
+              (candidate) => candidate.switchPortId === port.id,
+            );
+            return port.adminState === "down" || link?.state === "down";
+          });
 
     return {
       id: device.id,

@@ -6,6 +6,7 @@ export interface SimulatorLinkReference {
   readonly pcId: string;
   readonly switchId: string;
   readonly switchPortId: string;
+  readonly state: "up" | "down";
 }
 
 export interface EventPresentation {
@@ -216,7 +217,10 @@ export function eventDestination(event: SimulationEvent): string | undefined {
   if (event.destinationDevice) {
     return event.destinationDevice;
   }
-  const port = detailValue(event, "egressPort") ?? detailValue(event, "port");
+  const port =
+    detailValue(event, "egressPort") ??
+    detailValue(event, "destinationPort") ??
+    detailValue(event, "port");
   return typeof port === "string" ? `port ${port}` : undefined;
 }
 
@@ -245,7 +249,7 @@ export function eventFrameId(event: SimulationEvent): string | undefined {
 }
 
 export function eventMessageId(event: SimulationEvent): string | undefined {
-  return event.messageId ?? (MESSAGE_EVENT_TYPES.has(event.type) ? event.frameId : undefined);
+  return MESSAGE_EVENT_TYPES.has(event.type) ? event.messageId : undefined;
 }
 
 export function eventHasFrame(event: SimulationEvent): boolean {
@@ -272,12 +276,14 @@ export function eventTouchesLink(event: SimulationEvent, link: SimulatorLinkRefe
     return port === link.switchPortId;
   }
   if (event.type === "frame.flooded") {
-    return true;
+    const ingressPort = detailValue(event, "ingressPort") ?? event.portId;
+    return link.state === "up" && ingressPort !== link.switchPortId;
   }
   const port =
     detailValue(event, "egressPort") ??
     detailValue(event, "port") ??
-    detailValue(event, "ingressPort");
+    detailValue(event, "ingressPort") ??
+    event.portId;
   return port === link.switchPortId;
 }
 
